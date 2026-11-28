@@ -13,6 +13,16 @@ if [ -n "${EIRA_SIGNING:-}" ]; then
   PW=$(printf '%s' "${SIG%%|*}" | LC_ALL=C tr -cd 'A-Za-z0-9')
   printf '%s' "${SIG#*|}" | base64 -d > eira.p12
   echo "Secret check: length ${#SIG}, password length ${#PW}, key file $(sha256sum eira.p12 | cut -c1-12)"
+  # If one stray character was typed into the password while pasting, find the version that opens the key.
+  if ! keytool -list -keystore eira.p12 -storetype PKCS12 -storepass "$PW" >/dev/null 2>&1; then
+    FOUND=""
+    for ((i=0; i<${#PW}; i++)); do
+      TRY="${PW:0:i}${PW:i+1}"
+      if keytool -list -keystore eira.p12 -storetype PKCS12 -storepass "$TRY" >/dev/null 2>&1; then FOUND="$TRY"; echo "Password fixed (stray character at position $((i+1)))"; break; fi
+    done
+    [ -n "$FOUND" ] || { echo "::error::The EIRA_SIGNING password does not open the key. Paste the secret again."; exit 1; }
+    PW="$FOUND"
+  fi
 else
   echo "::warning::The EIRA_SIGNING secret is missing, so this APK uses a temporary key. Add the secret (see SETUP.md) or later updates will not install over this one."
   PW=temporary-key
