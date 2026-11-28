@@ -22,3 +22,28 @@ const info = {
 };
 writeFileSync('www/build-info.js', `window.EIRA_BUILD=${JSON.stringify(info)};\n`);
 console.log('build-info', info);
+
+// Fonts: download once at build time so the app opens instantly and works offline.
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';
+try {
+  mkdirSync('www/vendor/fonts', { recursive: true });
+  const css = await (await fetch(FONT_CSS, { headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36' } })).text();
+  const blocks = [...css.matchAll(/\/\* ([\w-]+) \*\/\s*(@font-face\s*\{[^}]+\})/g)].filter((m) => m[1] === 'latin' || m[1] === 'latin-ext');
+  if (!blocks.length) throw new Error('no font blocks');
+  let out = '', n = 0;
+  const seen = new Map();
+  for (const [, , block] of blocks) {
+    const url = block.match(/url\((https:[^)]+)\)/)[1];
+    if (!seen.has(url)) {
+      const name = `f${n++}.woff2`;
+      writeFileSync(`www/vendor/fonts/${name}`, Buffer.from(await (await fetch(url)).arrayBuffer()));
+      seen.set(url, name);
+    }
+    out += block.replace(url, `fonts/${seen.get(url)}`) + '\n';
+  }
+  writeFileSync('www/vendor/fonts.css', out);
+  console.log('fonts bundled:', n, 'files');
+} catch (e) {
+  writeFileSync('www/vendor/fonts.css', `@import url("${FONT_CSS}");\n`);
+  console.log('fonts: using online fallback (' + e.message + ')');
+}
