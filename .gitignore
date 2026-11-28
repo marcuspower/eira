@@ -1,0 +1,7 @@
+node_modules/
+android/
+keys/
+www/vendor/
+www/build-info.js
+*.apk
+*.p12

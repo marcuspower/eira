@@ -1,0 +1,10 @@
+{
+  "appId": "app.eira.personal",
+  "appName": "Eira",
+  "webDir": "www",
+  "android": { "backgroundColor": "#F7EFE2" },
+  "plugins": {
+    "SystemBars": { "insetsHandling": "css", "style": "LIGHT", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_eira", "iconColor": "#E58BBF" }
+  }
+}
