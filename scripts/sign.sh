@@ -9,7 +9,8 @@ UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
 if [ -n "${EIRA_SIGNING:-}" ]; then
   # Drop spaces and line breaks that sneak in when the secret is pasted.
   SIG=$(printf '%s' "$EIRA_SIGNING" | tr -d '[:space:]')
-  PW="${SIG%%|*}"
+  # The password is letters and digits only; drop invisible characters (e.g. a copied BOM).
+  PW=$(printf '%s' "${SIG%%|*}" | LC_ALL=C tr -cd 'A-Za-z0-9')
   printf '%s' "${SIG#*|}" | base64 -d > eira.p12
   echo "Secret check: length ${#SIG}, password length ${#PW}, key file $(sha256sum eira.p12 | cut -c1-12)"
 else
