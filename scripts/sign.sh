@@ -7,8 +7,11 @@ UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
 "$BT/zipalign" -f -p 4 "$UNSIGNED" aligned.apk
 
 if [ -n "${EIRA_SIGNING:-}" ]; then
-  PW="${EIRA_SIGNING%%|*}"
-  printf '%s' "${EIRA_SIGNING#*|}" | base64 -d > eira.p12
+  # Drop spaces and line breaks that sneak in when the secret is pasted.
+  SIG=$(printf '%s' "$EIRA_SIGNING" | tr -d '[:space:]')
+  PW="${SIG%%|*}"
+  printf '%s' "${SIG#*|}" | base64 -d > eira.p12
+  echo "Secret check: length ${#SIG}, password length ${#PW}, key file $(sha256sum eira.p12 | cut -c1-12)"
 else
   echo "::warning::The EIRA_SIGNING secret is missing, so this APK uses a temporary key. Add the secret (see SETUP.md) or later updates will not install over this one."
   PW=temporary-key
