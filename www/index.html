@@ -925,12 +925,12 @@ const ONB='eira-onb';let ONB_FIRST=true;
 const onbSeen=()=>{try{return !!localStorage.getItem(ONB)}catch(_){return true}};
 const onbMark=()=>{try{localStorage.setItem(ONB,'1')}catch(_){}};
 const googleGate=()=>!!(fbConfig()&&window.EiraFB&&EiraFB.ready&&EiraFB.canGoogle);
-const GERR={'auth/network-request-failed':'No internet connection.','auth/unauthorized-domain':'This web address is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.','auth/operation-not-allowed':'Turn on Google sign-in in Firebase > Authentication > Sign-in method.','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes.'};
+const GERR={'auth/network-request-failed':'No internet connection.','auth/unauthorized-domain':'This web address is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.','auth/operation-not-allowed':'Turn on Google sign-in in Firebase > Authentication > Sign-in method.','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/no-google-account':'No Google account on this phone. Add one in Android Settings > Accounts.','auth/no-token':'Google did not finish the sign-in. Try again.'};
 function onbUser(u){if(!window.EiraOnb)return;const first=ONB_FIRST;ONB_FIRST=false;
  if(u){onbMark();if(EiraOnb.isOpen)EiraOnb.close();return}
  if(googleGate()&&!EiraOnb.isOpen)EiraOnb.open(first&&!onbSeen()?0:4)}
 function onbGoogle(){
- if(!googleGate())return EiraOnb.note(IS_NATIVE?'Google sign-in on the phone app is coming soon. For now Eira saves everything on this phone.':'Google sign-in turns on once Eira is connected to Firebase. For now Eira saves everything on this device.',{local:true});
+ if(!googleGate())return EiraOnb.note('Google sign-in turns on once Eira is connected to Firebase. For now Eira saves everything on this device.',{local:true});
  EiraOnb.busy(true);
  EiraFB.signInGoogle().catch(err=>{const c=(err&&err.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return EiraOnb.busy(false);EiraOnb.note(GERR[c]||`Could not sign in (${c||'unknown error'}).`,{err:true})});
 }
@@ -957,7 +957,6 @@ function pushNow(){
  if(S.at>0)Object.entries(months).forEach(([m,o])=>{const js=JSON.stringify(o);if(js!==SYNC.pushed['j/'+m]){SYNC.pushed['j/'+m]=js;JAT[m]=Date.now();EiraFB.put(`users/${uid}/journals/${m}`,{json:js,at:JAT[m]}).catch(()=>{})}});
  saveLocal();SYNC.state=navigator.onLine?'synced':'pending';paintSync();
 }
-const AUTH_ERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with that email yet. Tap Create account.','auth/email-already-in-use':'That email already has an account. Tap Sign in.','auth/weak-password':'Use at least 6 characters for the password.','auth/invalid-email':'That email looks wrong.','auth/missing-password':'Type your password.','auth/network-request-failed':'No internet connection.','auth/too-many-requests':'Too many tries. Wait a few minutes.','auth/operation-not-allowed':'Turn on Email/Password sign-in in Firebase (setup guide, step 3).','auth/configuration-not-found':'Turn on Email/Password sign-in in Firebase (setup guide, step 3).','auth/invalid-api-key':'The Firebase settings look wrong. Paste them again.'};
 /* ======================= derived ======================= */
 const RKINDS=[['mistake','Mistake','#F2B8AC'],['lesson','Lesson','#F5D867'],['learn','Learned','#B6CAEB'],['feeling','Feeling','#F5B8DB'],['win','Win','#B3C07F'],['idea','Idea','#C9B8E8']];
 const RF=()=>(S.reflect=S.reflect||[]);
@@ -1590,9 +1589,8 @@ class OS{
     <div class="card"><div class="ch" style="margin-bottom:8px"><h3>Sync</h3><span class="syncdot" style="padding:0;color:var(--muted)"><i></i><span data-sync>${SYNC_TXT[SYNC.state]}</span></span></div>
      ${!fbConfig()?`<p class="muted" style="font-size:14px;line-height:1.5;margin-bottom:12px">Connect Firebase to keep your phone and laptop in sync (setup guide, step 3). Paste the firebaseConfig here.</p><textarea class="inp" rows="4" placeholder="const firebaseConfig = { apiKey: &quot;…&quot;, … }" data-in="fbCfg" aria-label="Firebase settings">${esc(u.fbCfg||'')}</textarea><button class="pill sm" style="margin-top:10px" data-act="fbSave">Save Firebase settings</button>`
       :SYNC.user?`<div class="opt"><span>Signed in<small>${esc(SYNC.user.email)}</small></span><button class="pill soft sm" data-act="fbOut">Sign out</button></div>`
-      :`<p class="muted" style="font-size:14px;margin-bottom:12px;line-height:1.5">Use the same email and password on your phone and laptop. If this device has older data, your synced data replaces it.</p>
-       <form class="g" style="gap:8px" data-form="fbIn"><input class="inp" type="email" autocomplete="email" placeholder="Email" value="${esc(u.fbEmail||'')}" data-in="fbEmail" aria-label="Email"><input class="inp" type="password" autocomplete="current-password" placeholder="Password (6 or more characters)" value="${esc(u.fbPw||'')}" data-in="fbPw" aria-label="Password">
-       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="pill" type="submit" ${u.fbBusy?'disabled':''}>Sign in</button><button type="button" class="pill soft" data-act="fbUp" ${u.fbBusy?'disabled':''}>Create account</button><button type="button" class="linkbtn" data-act="fbReset">Forgot password</button></div></form>`}
+      :`<p class="muted" style="font-size:14px;margin-bottom:12px;line-height:1.5">Sign in with the same Google account on your phone and laptop. If this device has older data, your synced data replaces it.</p>
+       <button class="pill" data-act="fbGoogle" ${u.fbBusy?'disabled':''}>${u.fbBusy?'Signing in…':'Continue with Google'}</button>`}
      ${u.fbMsg?`<p style="font-size:13.5px;margin-top:10px;font-weight:600;color:${u.fbMsgOk?'var(--olive2)':'var(--red)'}">${esc(u.fbMsg)}</p>`:''}
      ${fbConfig()&&!(window.EIRA_FIREBASE&&window.EIRA_FIREBASE.apiKey)&&!SYNC.user?`<button class="linkbtn" style="margin-top:12px" data-act="fbForget">Remove Firebase settings</button>`:''}
     </div>
@@ -1768,18 +1766,13 @@ class OS{
    :`This is a screenshot of a payment app or bank message (India). Respond as JSON: {"amt":number in rupees,"to":"who was paid or who paid","credit":true if money was received else false,"date":"YYYY-MM-DD" or null,"app":"GPay/PhonePe/Paytm/bank or null","cat": best guess from [${cats}]}. Today is ${today()}.`;
   try{return await gemini([{role:'user',parts:[{inlineData:{mimeType:'image/jpeg',data:b64}},{text:prompt}]}],{json:true})}catch(e){this.toast(AI_ERR[e&&e.code]||'Could not read that photo');return null}
  }
- async fbAuth(kind){
-  const u=this.ui,e=(u.fbEmail||'').trim(),p=u.fbPw||'';
+ fbGoogle(){
+  const u=this.ui;
   if(!window.EiraFB||!EiraFB.ready){u.fbMsg='Sync is not set up yet.';u.fbMsgOk=false;return renderAll()}
-  if(!e){u.fbMsg='Type your email first.';u.fbMsgOk=false;return renderAll()}
+  const go=EiraFB.signInGoogle();
   u.fbBusy=true;u.fbMsg='';renderAll();
-  try{
-   if(kind==='in')await EiraFB.signIn(e,p);
-   else if(kind==='up')await EiraFB.signUp(e,p);
-   else{await EiraFB.reset(e);u.fbMsg=`Password reset email sent to ${e}.`;u.fbMsgOk=true}
-   u.fbPw='';
-  }catch(err){const c=(err&&err.code)||'';u.fbMsg=AUTH_ERR[c]||(/api-key/.test(c)?AUTH_ERR['auth/invalid-api-key']:'')||`Could not sign in (${(err&&err.code)||'unknown error'}).`;u.fbMsgOk=false}
-  u.fbBusy=false;renderAll();
+  go.catch(err=>{const c=(err&&err.code)||'';if(c!=='auth/popup-closed-by-user'&&c!=='auth/cancelled-popup-request'){u.fbMsg=GERR[c]||`Could not sign in (${c||'unknown error'}).`;u.fbMsgOk=false}})
+   .finally(()=>{u.fbBusy=false;renderAll()});
  }
  async gTest(){
   const u=this.ui;
@@ -1809,7 +1802,6 @@ class OS{
   if(f==='kAdd'){const v=parseFloat(u.kAmt);if(!(v>0))return this.toast('Enter an amount first');const e={id:uid(),d:u.kDate||T,amt:Math.round(v),cat:u.kCat,note:u.kNote.trim(),acc:u.kAcc};S.ledger.push(e);const a=S.accounts.find(x=>x.n===e.acc);if(a)a.bal-=e.amt;u.kAmt='';u.kNote='';if(u.modal==='expq')u.modal=null;persist();renderAll();this.lastAdd=e.id;return this.toast(`${inr(e.amt)} added to ${e.cat}`,'kUndoAdd')}
   if(f==='ciAdd'){const v=Math.round(parseFloat(CI.amt));if(!(v>0))return this.toast('Enter an amount');S.ledger.push({id:uid(),d:T,amt:v,cat:CI.cat,note:'',acc:'UPI'});const a=S.accounts.find(x=>x.n==='UPI');if(a)a.bal-=v;CI.amt='';CI.k=false;persist();renderAll();return this.toast(`${inr(v)} added`)}
   if(f==='ai'){const q=u.ai.trim();if(!q||AI.busy)return;u.ai='';this.aiAsk(q,q,'chat');return}
-  if(f==='fbIn')return this.fbAuth('in');
  }
  click(e){
   const b=e.target.closest('[data-act]');if(!b||!this.el.contains(b))return;
@@ -1926,8 +1918,7 @@ class OS{
    case 'sideTog':SIDE_MINI=!SIDE_MINI;try{localStorage.setItem('eira-side-mini',SIDE_MINI?'1':'0')}catch(_){}return renderAll();
    case 'fbSave':{const c=parseFbConfig(u.fbCfg||'');if(!c){u.fbMsg="That doesn't look like the firebaseConfig. Copy the whole block from Firebase and paste again.";u.fbMsgOk=false;return R()}try{localStorage.setItem('eira-fb',JSON.stringify(c))}catch(_){}u.fbCfg='';u.fbMsg='';if(window.EiraFB&&EiraFB.ready){location.reload();return}syncInit();return R()}
    case 'fbForget':try{localStorage.removeItem('eira-fb')}catch(_){}location.reload();return;
-   case 'fbUp':return this.fbAuth('up');
-   case 'fbReset':return this.fbAuth('reset');
+   case 'fbGoogle':return this.fbGoogle();
    case 'fbOut':EiraFB.signOut().catch(()=>{});u.fbMsg='';return;
    case 'gSave':{const kk=(u.gKey||'').trim();if(!kk)return this.toast('Paste your key first');try{localStorage.setItem('eira-gkey',kk)}catch(_){}u.gKey='';u.gMsg='Checking the key…';R();return this.gTest()}
    case 'gTest':u.gMsg='Checking the key…';R();return this.gTest();

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "915957113482",
+    "project_id": "eira-65e1d",
+    "storage_bucket": "eira-65e1d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:915957113482:android:a342b410655c748591c373",
+        "android_client_info": {
+          "package_name": "app.eira.personal"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "915957113482-ummlng6bb55324oqep5qav4j0anr7p39.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "app.eira.personal",
+            "certificate_hash": "c6fc59ceed9e4f0bb63d41b8d4df9679e53e4851"
+          }
+        },
+        {
+          "client_id": "915957113482-jlca5g5e823etb039nruamc4ha6qhpde.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWeARoxGVxUEmQJG1yja8O6JOXElHX8j8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "915957113482-jlca5g5e823etb039nruamc4ha6qhpde.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

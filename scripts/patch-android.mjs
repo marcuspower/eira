@@ -56,7 +56,11 @@ edit(`${RES}/values/styles.xml`, (x) => x.replace(
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
     </style>`));
 
-// 5. Version number, so each build installs as an update over the last one.
+// 5. Google sign-in: Firebase config for the phone app, and the plugin's Google libraries.
+cpSync('android-res/google-services.json', `${APP}/google-services.json`);
+edit('android/variables.gradle', (x) => (x.includes('rgcfaIncludeGoogle') ? x : x.replace('ext {', 'ext {\n    rgcfaIncludeGoogle = true')));
+
+// 6. Version number, so each build installs as an update over the last one.
 const code = Number(process.env.EIRA_CODE || 1);
 const name = process.env.EIRA_VERSION || '1.0';
 edit(`${APP}/build.gradle`, (x) => x

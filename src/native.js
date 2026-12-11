@@ -7,8 +7,9 @@ import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver,
+  GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver, signInWithCredential,
 } from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
   doc, setDoc, onSnapshot, collection,
@@ -68,15 +69,32 @@ window.EiraFB = {
   signIn: (e, p) => signInWithEmailAndPassword(auth, e, p),
   signUp: (e, p) => createUserWithEmailAndPassword(auth, e, p),
   reset: (e) => sendPasswordResetEmail(auth, e),
-  // Google sign-in works on the web. The phone app needs a native Google plugin (not set up yet).
-  canGoogle: !native,
+  canGoogle: true,
   async signInGoogle() {
+    if (native) {
+      // Phone: the Android Google account picker gives an ID token; Firebase JS signs in with it.
+      let r;
+      try {
+        r = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+      } catch (e) {
+        const m = String((e && e.message) || e);
+        if (/cancel/i.test(m)) e.code = 'auth/popup-closed-by-user';
+        else if (/no credentials|no account/i.test(m)) e.code = 'auth/no-google-account';
+        throw e;
+      }
+      const idToken = r && r.credential && r.credential.idToken;
+      if (!idToken) throw Object.assign(new Error('Google did not return a sign-in token'), { code: 'auth/no-token' });
+      return signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
+    }
     const p = new GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
     // Popup only: the redirect flow silently fails in browsers that block third-party storage.
     return signInWithPopup(auth, p, browserPopupRedirectResolver);
   },
-  signOut: () => signOut(auth),
+  async signOut() {
+    if (native) { try { await FirebaseAuthentication.signOut(); } catch (e) { /* not signed in natively */ } }
+    return signOut(auth);
+  },
   put: (path, data) => setDoc(doc(db, path), data),
   watchDoc: (path, cb, err) => onSnapshot(doc(db, path), { includeMetadataChanges: false },
     (s) => cb(s.exists() ? s.data() : null, s.metadata), err),
