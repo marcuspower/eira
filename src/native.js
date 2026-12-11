@@ -40,6 +40,10 @@ window.EiraNative = {
       return false;
     }
   },
+  async cancelCheckin() {
+    if (!native) return;
+    try { await LocalNotifications.cancel({ notifications: [{ id: CHECKIN_ID }] }); } catch (e) { /* nothing scheduled */ }
+  },
   onBack(fn) { if (native) App.addListener('backButton', fn); },
   onResume(fn) { if (native) App.addListener('resume', fn); },
   exit() { if (native) App.minimizeApp(); },
