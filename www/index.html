@@ -1111,6 +1111,10 @@ function applyActions(list){
 /* ======================= timer ======================= */
 const T0={kind:'pomo',phase:'work',dur:{work:25,short:5,long:15},rounds:4,round:1,auto:true,remaining:25*60,running:false,visual:'tree',cdTotal:45*60,cdLeft:45*60,sw:0};
 const TM={...T0,dur:{...T0.dur}};
+/* the timer keeps its state on the device and counts by the clock, so it keeps going in the background and after the phone closes the app */
+const TMK='eira-tm';let TM_SAVED='';
+try{const t=JSON.parse(localStorage.getItem(TMK)||'null');if(t&&typeof t==='object')Object.assign(TM,t,{dur:{...T0.dur,...(t.dur||{})}})}catch(_){}
+function saveTM(){const j=JSON.stringify(TM);if(j!==TM_SAVED){TM_SAVED=j;try{localStorage.setItem(TMK,j)}catch(_){}}}
 const tTotal=()=>TM.kind==='pomo'?TM.dur[TM.phase]*60:TM.kind==='cd'?TM.cdTotal:3600;
 const tLeft=()=>TM.kind==='pomo'?TM.remaining:TM.kind==='cd'?TM.cdLeft:TM.sw;
 const tProg=()=>TM.kind==='sw'?(TM.sw%3600)/3600:1-tLeft()/tTotal();
@@ -1830,7 +1834,7 @@ class OS{
    case 'flipToggle':S.settings.flip=!S.settings.flip;return C();
    case 'tKind':TM.kind=k;TM.running=false;return R();
    case 'tPhase':TM.phase=k;TM.remaining=TM.dur[k]*60;TM.running=false;return R();
-   case 'tPlay':TM.running=!TM.running;if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
+   case 'tPlay':stepTimer();TM.running=!TM.running;TM.last=TM.running?Date.now():0;saveTM();if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
    case 'tReset':if(TM.kind==='pomo')TM.remaining=TM.dur[TM.phase]*60;if(TM.kind==='cd')TM.cdLeft=TM.cdTotal;if(TM.kind==='sw')TM.sw=0;TM.running=false;return R();
    case 'tSkip':advancePhase(false);return R();
    case 'tSave':{const m=Math.round(TM.sw/60);if(m<1)return this.toast('Run it for at least a minute first');const x=findTask(S.active);logFocus(m,subOf(x&&x.t));TM.sw=0;TM.running=false;R();return this.toast(`Saved ${hmin(m)} to your timeline`)}
@@ -1846,7 +1850,7 @@ class OS{
    case 'delTask':{const x=findTask(b.dataset.id);if(!x)return;const l=S.tasks[x.d];const i=l.indexOf(x.t);l.splice(i,1);S.lastTask={d:x.d,t:x.t,i};C();return this.toast('Task deleted','undoTask')}
    case 'undoTask':if(S.lastTask){(S.tasks[S.lastTask.d]=S.tasks[S.lastTask.d]||[]).splice(S.lastTask.i,0,S.lastTask.t);S.lastTask=null;C()}return;
    case 'moveToday':{const x=findTask(b.dataset.id);if(!x)return;S.tasks[x.d].splice(S.tasks[x.d].indexOf(x.t),1);x.t.carried=true;(S.tasks[T]=S.tasks[T]||[]).push(x.t);C();return this.toast('Moved to today')}
-   case 'focusTask':S.active=b.dataset.id;TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;TM.running=true;persist();return this.go('home',{mode:'focus'});
+   case 'focusTask':S.active=b.dataset.id;TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;TM.running=true;TM.last=Date.now();saveTM();persist();return this.go('home',{mode:'focus'});
    case 'taskDay':u.taskDay=addDays(u.taskDay,+b.dataset.d);return R();
    case 'taskSet':u.taskDay=b.dataset.d;return R();
    case 'ntTop':u.nt.pri=u.nt.pri==='top'?'normal':'top';return R();
@@ -2052,19 +2056,31 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('resize',()=>{clearTimeout(window.__fitT);window.__fitT=setTimeout(()=>instances.forEach(I=>I.fitPage&&I.fitPage()),120)});
 function renderAll(){instances.forEach(i=>i.render())}
 let lastDay=today();
-setInterval(()=>{
- let rr=false;
- if(TM.running){
-  if(TM.kind==='pomo'){TM.remaining--;if(TM.remaining<=0){const wasWork=TM.phase==='work';advancePhase(true);chime();rr=true;instances.forEach(i=>i.toast(wasWork?`Nice. ${TM.phase==='long'?'Long':'Short'} break${TM.running?' started':''}.`:'Break over. Ready for the next round?'))}}
-  else if(TM.kind==='cd'){TM.cdLeft--;if(TM.cdLeft<=0){TM.cdLeft=TM.cdTotal;TM.running=false;const x=findTask(S.active);logFocus(TM.cdTotal/60,subOf(x&&x.t));chime();rr=true;instances.forEach(i=>i.toast('Time is up. Session saved.'))}}
-  else TM.sw++;
+function stepTimer(){
+ let rr=false,msg='';
+ if(!TM.running){TM.last=0;return false}
+ const now=Date.now();if(!TM.last){TM.last=now;return false}
+ let sec=Math.floor((now-TM.last)/1000);if(sec<=0)return false;TM.last+=sec*1000;
+ while(sec>0&&TM.running){
+  if(TM.kind==='pomo'){const d=Math.min(sec,TM.remaining);TM.remaining-=d;sec-=d;
+   if(TM.remaining<=0){const wasWork=TM.phase==='work';advancePhase(true);rr=true;msg=wasWork?`Nice. ${TM.phase==='long'?'Long':'Short'} break${TM.running?' started':''}.`:'Break over. Ready for the next round?'}}
+  else if(TM.kind==='cd'){const d=Math.min(sec,TM.cdLeft);TM.cdLeft-=d;sec-=d;
+   if(TM.cdLeft<=0){TM.cdLeft=TM.cdTotal;TM.running=false;const x=findTask(S.active);logFocus(TM.cdTotal/60,subOf(x&&x.t));rr=true;msg='Time is up. Session saved.'}}
+  else{TM.sw+=sec;sec=0}
  }
+ if(!TM.running)TM.last=0;
+ if(msg){chime();instances.forEach(i=>i.toast(msg))}
+ return rr;
+}
+setInterval(()=>{
+ let rr=stepTimer();saveTM();
  if(today()!==lastDay){lastDay=today();instances.forEach(i=>{if(i.ui.taskDay<today())i.ui.taskDay=today();i.ui.tlDay=today();i.ui.jDay=today()});rr=true}
  const [hh,mm]=S.settings.checkin.split(':').map(Number);const n=new Date();
  if(rr)renderAll();
  instances.forEach(i=>i.tick());
  document.querySelectorAll('[data-sbclock]').forEach(e=>e.textContent=`${n.getHours()%12||12}:${pad(n.getMinutes())}`);
 },1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){stepTimer();saveTM();renderAll()}else saveTM()});
 window.addEventListener('online',renderAll);window.addEventListener('offline',renderAll);
 
 /* ======================= phone features: reminder, updates, share, back button ======================= */

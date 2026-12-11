@@ -7,7 +7,7 @@ import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
-  GoogleAuthProvider, signInWithPopup, signInWithRedirect, browserPopupRedirectResolver,
+  GoogleAuthProvider, signInWithPopup, browserPopupRedirectResolver,
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -73,15 +73,8 @@ window.EiraFB = {
   async signInGoogle() {
     const p = new GoogleAuthProvider();
     p.setCustomParameters({ prompt: 'select_account' });
-    try {
-      return await signInWithPopup(auth, p, browserPopupRedirectResolver);
-    } catch (e) {
-      const c = e && e.code;
-      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
-        return signInWithRedirect(auth, p, browserPopupRedirectResolver);
-      }
-      throw e;
-    }
+    // Popup only: the redirect flow silently fails in browsers that block third-party storage.
+    return signInWithPopup(auth, p, browserPopupRedirectResolver);
   },
   signOut: () => signOut(auth),
   put: (path, data) => setDoc(doc(db, path), data),
