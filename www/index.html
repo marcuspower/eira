@@ -744,6 +744,7 @@ h1{letter-spacing:-.03em}
 <script src="config.js"></script>
 <script src="build-info.js"></script>
 <script src="vendor/eira-native.js"></script>
+<script src="onboarding.js"></script>
 <script>
 /* ======================= icons ======================= */
 const P=d=>`<path d="${d}"/>`;
@@ -917,8 +918,23 @@ function syncInit(){
  try{EiraFB.init(cfg)}catch(e){SYNC.state='error';return}
  SYNC.state='signedout';
  EiraFB.onUser(u=>{SYNC.unsubs.forEach(f=>{try{f()}catch(_){}});SYNC.unsubs=[];SYNC.user=u;SYNC.pushed={};SYNC.gotMain=SYNC.gotJ=false;
-  if(u){SYNC.state='connecting';subscribe(u.uid)}else SYNC.state='signedout';renderAll()});
+  if(u){SYNC.state='connecting';subscribe(u.uid)}else SYNC.state='signedout';renderAll();onbUser(u)});
 }
+/* welcome screens + Google-only sign-in (onboarding.js) */
+const ONB='eira-onb';let ONB_FIRST=true;
+const onbSeen=()=>{try{return !!localStorage.getItem(ONB)}catch(_){return true}};
+const onbMark=()=>{try{localStorage.setItem(ONB,'1')}catch(_){}};
+const googleGate=()=>!!(fbConfig()&&window.EiraFB&&EiraFB.ready&&EiraFB.canGoogle);
+const GERR={'auth/network-request-failed':'No internet connection.','auth/unauthorized-domain':'This web address is not allowed yet. Add it in Firebase > Authentication > Settings > Authorized domains.','auth/operation-not-allowed':'Turn on Google sign-in in Firebase > Authentication > Sign-in method.','auth/popup-blocked':'Your browser blocked the sign-in window. Allow pop-ups and try again.','auth/too-many-requests':'Too many tries. Wait a few minutes.'};
+function onbUser(u){if(!window.EiraOnb)return;const first=ONB_FIRST;ONB_FIRST=false;
+ if(u){onbMark();if(EiraOnb.isOpen)EiraOnb.close();return}
+ if(googleGate()&&!EiraOnb.isOpen)EiraOnb.open(first&&!onbSeen()?0:4)}
+function onbGoogle(){
+ if(!googleGate())return EiraOnb.note(IS_NATIVE?'Google sign-in on the phone app is coming soon. For now Eira saves everything on this phone.':'Google sign-in turns on once Eira is connected to Firebase. For now Eira saves everything on this device.',{local:true});
+ EiraOnb.busy(true);
+ EiraFB.signInGoogle().catch(err=>{const c=(err&&err.code)||'';if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return EiraOnb.busy(false);EiraOnb.note(GERR[c]||`Could not sign in (${c||'unknown error'}).`,{err:true})});
+}
+function onbLocal(){onbMark();EiraOnb.close()}
 function subscribe(uid){
  SYNC.unsubs.push(EiraFB.watchDoc(`users/${uid}/eira/main`,d=>{
   if(d&&d.json&&d.at>S.at){try{const n=JSON.parse(d.json);if(n&&n.v===2){const fresh=S.at===0;const j=fresh?Object.fromEntries(Object.entries(S.journals).filter(([k])=>JAT[k.slice(0,7)])):S.journals;S={...n,journals:j};SYNC.pushed.main=d.json;saveLocal();renderAll()}}catch(_){}}
@@ -2075,6 +2091,7 @@ function takeShare(){
 }
 function onBack(){
  const I=instances[0];if(!I)return;
+ if(window.EiraOnb&&EiraOnb.isOpen){if(!EiraOnb.back())EiraNative.exit();return}
  if(CI.open){if(!CI.forced){CI.open=false;renderAll()}return}
  if(I.ui.modal){I.ui.modal=null;renderAll();return}
  if(I.ui.page==='home'&&I.ui.mode!=='home'){I.ui.mode='home';renderAll();return}
@@ -2084,7 +2101,9 @@ function onBack(){
 
 /* ======================= start ======================= */
 instances.push(new OS(document.getElementById('os')));
+if(window.EiraOnb)EiraOnb.init({google:onbGoogle,local:onbLocal});
 syncInit();renderAll();
+if(window.EiraOnb&&!onbSeen()&&!googleGate()&&!EiraOnb.isOpen)EiraOnb.open(0);
 window.addEventListener('eirashare',takeShare);setTimeout(takeShare,300);
 if(IS_NATIVE){EiraNative.onBack(onBack);EiraNative.onResume(()=>{renderAll();checkUpdate(false)})}
 setTimeout(scheduleReminder,2500);

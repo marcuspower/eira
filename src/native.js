@@ -7,6 +7,7 @@ import { initializeApp } from 'firebase/app';
 import {
   initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, onAuthStateChanged,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
+  GoogleAuthProvider, signInWithPopup, signInWithRedirect, browserPopupRedirectResolver,
 } from 'firebase/auth';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
@@ -55,7 +56,10 @@ window.EiraFB = {
   init(cfg) {
     if (app) return true;
     app = initializeApp(cfg);
-    auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
+    auth = initializeAuth(app, {
+      persistence: [indexedDBLocalPersistence, browserLocalPersistence],
+      ...(native ? {} : { popupRedirectResolver: browserPopupRedirectResolver }),
+    });
     db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
     this.ready = true;
     return true;
@@ -64,6 +68,21 @@ window.EiraFB = {
   signIn: (e, p) => signInWithEmailAndPassword(auth, e, p),
   signUp: (e, p) => createUserWithEmailAndPassword(auth, e, p),
   reset: (e) => sendPasswordResetEmail(auth, e),
+  // Google sign-in works on the web. The phone app needs a native Google plugin (not set up yet).
+  canGoogle: !native,
+  async signInGoogle() {
+    const p = new GoogleAuthProvider();
+    p.setCustomParameters({ prompt: 'select_account' });
+    try {
+      return await signInWithPopup(auth, p, browserPopupRedirectResolver);
+    } catch (e) {
+      const c = e && e.code;
+      if (c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment') {
+        return signInWithRedirect(auth, p, browserPopupRedirectResolver);
+      }
+      throw e;
+    }
+  },
   signOut: () => signOut(auth),
   put: (path, data) => setDoc(doc(db, path), data),
   watchDoc: (path, cb, err) => onSnapshot(doc(db, path), { includeMetadataChanges: false },
