@@ -275,39 +275,40 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .erow .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .erow .a.inc{color:var(--olive2)}
 /* money overview */
-.ov-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:stretch;padding:28px 30px;border-radius:26px;color:var(--white);background:radial-gradient(120% 140% at 0% 0%,#2E2924 0%,#161412 60%);box-shadow:var(--sh1)}
-.ov-l{display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0}
-.ov-eye{font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--yellow)}
-.ov-big{font-family:var(--fd);font-weight:600;font-size:64px;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ov-sub{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px;color:#CFC5B4}.ov-sub b{color:var(--white)}
-.ov-tag{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px}.ov-tag.up{background:var(--olive);color:var(--ink)}.ov-tag.dn{background:var(--pink);color:var(--ink)}
-.ov-add{align-self:flex-start;margin-top:6px;background:var(--yellow)!important;color:var(--ink)!important}
-.ov-chart{display:flex;flex-direction:column;justify-content:flex-end;min-height:190px;background:rgba(255,250,243,.05);border-radius:20px;padding:16px 14px 10px}
-.ov-bars{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
-.ov-col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;min-width:0}
-.ov-col i{display:block;width:72%;max-width:46px;border-radius:10px 10px 6px 6px;background:#5B6B35}
-.ov-col.now i{background:var(--yellow)}
-.ov-val{font-size:11.5px;font-weight:700;color:#CFC5B4;font-variant-numeric:tabular-nums;min-height:14px}
-.ov-m{font-size:12.5px;font-weight:600;color:#A79D8D}.ov-col.now .ov-m{color:var(--white)}
-.ov-note{text-align:center;font-size:13px;color:#A79D8D;margin-top:8px}
-.ov-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.ov-st{position:relative;border-radius:24px;padding:20px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--sh1);min-width:0}
-.ov-st .eyebrow{color:var(--ink2)}
-.ov-st small{font-size:12.5px;font-weight:600;color:var(--ink2)}
-.ov-ico{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:rgba(255,250,243,.65);color:var(--ink);flex:none}
-.ov-st .ov-ico{position:absolute;top:18px;right:18px}
-.ov-n{font-family:var(--fd);font-weight:600;font-size:34px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.ov-n.neg{color:var(--red)}
-.ov-meter{height:8px;border-radius:99px;background:rgba(22,20,18,.12);overflow:hidden;margin-top:4px}.ov-meter i{display:block;height:100%;border-radius:99px}
-.ov-meter.sm{grid-column:1/-1;height:6px;background:var(--card);margin-top:2px}
-.ov-accs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.ov-accs span{font-size:12px;font-weight:600;background:rgba(255,250,243,.6);padding:4px 9px;border-radius:99px;color:var(--ink2)}.ov-accs b{color:var(--ink)}
-.ov-li{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:9px 0}
-.ov-li .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ov-li .v{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.ov-dot{width:10px;height:10px;border-radius:50%}
-.ov-life{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.ov-lt{display:flex;align-items:center;gap:12px;background:var(--white);border-radius:18px;padding:14px 16px;min-width:0}
-.ov-lt .v{font-family:var(--fd);font-size:22px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
-@container os (max-width:1100px){.ov-life{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container os (max-width:760px){.ov-hero{grid-template-columns:minmax(0,1fr);padding:22px;gap:18px}.ov-big{font-size:48px}.ov-chart{min-height:150px}.ov-stats{grid-template-columns:minmax(0,1fr)}.ov-life{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-lt{flex-direction:column;align-items:flex-start;gap:8px;padding:14px}.ov-lt .v{font-size:20px}.ov-n{font-size:30px}.ov-val{font-size:10px}}
+.ov{display:flex;flex-direction:column;gap:18px}
+.ov-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.ov-k{border-radius:26px;padding:24px 26px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--sh1);min-height:200px}
+.ov-dark{background:radial-gradient(130% 150% at 0% 0%,#2E2924 0%,#161412 65%);color:var(--white)}
+.ov-kt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px}
+.ov-eye{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--ink2)}
+.ov-dark .ov-eye{color:var(--yellow)}
+.ov-n{font-family:var(--fd);font-weight:600;font-size:48px;line-height:1.05;letter-spacing:-.025em;font-variant-numeric:tabular-nums}.ov-n.neg{color:var(--red)}
+.ov-s{font-size:15px;font-weight:500;color:var(--ink2);margin:0}.ov-s b{font-weight:700;color:var(--ink)}
+.ov-dark .ov-s{color:#CFC5B4}.ov-dark .ov-s b{color:var(--white)}
+.ov-tag{font-size:13px;font-weight:700;padding:4px 11px;border-radius:99px}.ov-tag.up{background:var(--olive);color:var(--ink)}.ov-tag.dn{background:var(--pink);color:var(--ink)}
+.ov-add{align-self:flex-start;margin-top:auto;background:var(--yellow)!important;color:var(--ink)!important}
+.ov-ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:rgba(255,250,243,.7);color:var(--ink);flex:none}
+.ov-meter{height:10px;border-radius:99px;background:rgba(22,20,18,.12);overflow:hidden}.ov-meter i{display:block;height:100%;border-radius:99px}
+.ov-k .ov-meter{margin-top:auto}
+.ov-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.ov-box{padding:26px 28px}
+.ov-h{margin-bottom:14px}.ov-h h3{font-size:24px;letter-spacing:-.01em}
+.ov-split{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--card);gap:3px;margin:6px 0 10px}.ov-split i{display:block;height:100%}
+.ov-types{display:flex;flex-direction:column}
+.ov-ty{display:grid;grid-template-columns:14px minmax(0,1fr) auto 52px;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid var(--line);text-align:left;border-radius:10px}.ov-ty:last-child{border-bottom:0}
+.ov-ty:hover{background:var(--card)}
+.ov-ty .nm{font-weight:600;font-size:17px}.ov-ty .v{font-family:var(--fd);font-weight:600;font-size:21px;font-variant-numeric:tabular-nums}.ov-ty .pc{font-size:14px;font-weight:700;color:var(--muted);text-align:right}
+.ov-li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:12px 0}
+.ov-li .nm{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ov-li .v{font-family:var(--fd);font-weight:600;font-size:19px;font-variant-numeric:tabular-nums}
+.ov-dot{width:14px;height:14px;border-radius:50%}
+.ov-meter.sm{grid-column:1/-1;height:10px;background:var(--card)}
+.ov-box .empty{font-size:15.5px;padding:40px 20px}
+.ov-life{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.ov-lt{display:flex;align-items:center;gap:14px;background:var(--white);border-radius:20px;padding:18px;min-width:0}
+.ov-lt .ov-eye{font-size:12px}
+.ov-lt .v{font-family:var(--fd);font-size:26px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+@container os (max-width:1100px){.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ov-n{font-size:38px}.ov-row{grid-template-columns:minmax(0,1fr)}.ov-life{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@container os (max-width:760px){.ov-kpis{grid-template-columns:minmax(0,1fr);gap:14px}.ov-k{min-height:0;padding:22px}.ov-n{font-size:40px}.ov-box{padding:22px}.ov-h h3{font-size:21px}.ov-li .nm{font-size:16px}.ov-li .v{font-size:17px}.ov-life{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-lt{flex-direction:column;align-items:flex-start;gap:10px}.ov-lt .v{font-size:22px}}
 .ecls{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
 .ecls button{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--muted);line-height:1.3}
 .ecls button:hover{color:var(--ink)}
@@ -1409,46 +1410,40 @@ class OS{
   ${this['m_'+u.mTab]()}`;
  }
  m_overview(){
-  const u=this.ui,k=u.month,T=today(),M=monthTotals(k),pk=addMonths(k,-1),P=monthTotals(pk),cap=S.settings.cap||0;
-  const saved=M.income-M.total,rate=M.income?saved/M.income*100:0,delta=P.income&&M.income?(M.income-P.income)/P.income*100:null;
-  const yr=k.slice(0,4),ytd=S.money.filter(m=>m.k==='Income'&&m.d.slice(0,4)===yr&&mKey(m.d)<=k).reduce((a,m)=>a+m.amt,0);
-  const net=S.accounts.reduce((a,x)=>a+x.bal,0),bm=[...Array(6)].map((_,i)=>addMonths(k,i-5)),bv=bm.map(m=>monthTotals(m).income),bmax=Math.max(...bv,1);
-  const src={};S.money.filter(m=>m.k==='Income'&&mKey(m.d)===k).forEach(m=>{const n=(m.note||'').trim()||'Other';src[n]=(src[n]||0)+m.amt});
-  const srcs=Object.entries(src).sort((a,b)=>b[1]-a[1]),stop=srcs.length?srcs[0][1]:1;
-  const outs=Object.entries(M.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,5),otop=outs.length?outs[0][1]:1;
+  const u=this.ui,k=u.month,T=today(),M=monthTotals(k),cap=S.settings.cap||0;
+  const saved=M.income-M.total,rate=M.income?saved/M.income*100:0;
+  const nIn=S.money.filter(m=>m.k==='Income'&&mKey(m.d)===k).length;
+  const types=[['Need','Needs',M.needs,'var(--blue2)'],['Want','Wants',M.wants,'var(--pink2)'],['Business','Business',M.biz,'var(--yellow2)'],['','Not sorted',M.other,'var(--dash)']].filter(t=>t[0]!==''||t[2]>0),tsum=Math.max(1,M.total);
+  const outs=Object.entries(M.by).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,6),otop=outs.length?outs[0][1]:1;
   const n=k===mKey(T)?+T.slice(8,10):k>mKey(T)?0:daysIn(k),days=[...Array(n)].map((_,i)=>`${k}-${pad(i+1)}`);
   const focusMin=S.focus.filter(f=>mKey(f.d)===k).reduce((a,f)=>a+(f.e-f.s)*60,0);
   const tl=Object.entries(S.tasks).filter(([d])=>mKey(d)===k).flatMap(([,l])=>l),tDone=tl.filter(t=>t.done).length;
   let hn=0,hok=0;S.habits.forEach(h=>days.forEach(d=>{if(h.since&&d<h.since)return;hn++;if(hDone(h,d))hok++}));
   const jDays=Object.keys(S.journals).filter(d=>mKey(d)===k).length,ci=Object.keys(S.ciDone||{}).filter(d=>mKey(d)===k&&S.ciDone[d]).length;
-  const life=[['timer','Focus time',hmin(focusMin),'#F5B8DB'],['check','Tasks done',tl.length?`${tDone}/${tl.length}`:'–','#B6CAEB'],['flame','Habits kept',hn?Math.round(hok/hn*100)+'%':'–','#F5D867'],['book','Journal',`${jDays}d`,'#9AAB63'],['sun','Check-ins',n?`${ci}/${n}`:'–','#E4DAC8']];
+  const life=[['timer','Focus time',hmin(focusMin),'#F5B8DB'],['check','Tasks done',tl.length?`${tDone}/${tl.length}`:'–','#B6CAEB'],['flame','Habits kept',hn?Math.round(hok/hn*100)+'%':'–','#F5D867'],['book','Journal',`${jDays} day${jDays===1?'':'s'}`,'#B1C07D'],['sun','Check-ins',n?`${ci}/${n}`:'–','#E4DAC8']];
   const meter=(pc,c)=>`<div class="ov-meter"><i style="width:${Math.max(0,Math.min(100,pc)).toFixed(1)}%;background:${c}"></i></div>`;
-  const list=(rows,top,col,empty)=>rows.length?rows.map(([nm,v])=>`<div class="ov-li"><span class="ov-dot" style="background:${col(nm)}"></span><span class="nm">${esc(nm)}</span><span class="v">${inr(v)}</span><div class="ov-meter sm"><i style="width:${(v/top*100).toFixed(1)}%;background:${col(nm)}"></i></div></div>`).join(''):`<div class="empty">${empty}</div>`;
-  return `<div class="ov-hero">
-   <div class="ov-l"><div class="ov-eye">Earned in ${mLabel(k)}</div>
-    <div class="ov-big">${inr(M.income)}</div>
-    <div class="ov-sub">${delta===null?'':`<span class="ov-tag ${delta>=0?'up':'dn'}">${delta>=0?'↑':'↓'} ${Math.abs(delta).toFixed(0)}% vs ${mShort(pk)}</span>`}<span>${yr} so far <b>${inr(ytd)}</b></span></div>
-    <button class="pill ov-add" data-act="modal" data-k="income">${ic('plus',15)} Add income</button></div>
-   <div class="ov-chart" role="img" aria-label="Earnings, last 6 months">
-    <div class="ov-bars">${bm.map((m,i)=>`<div class="ov-col${i===5?' now':''}"><span class="ov-val">${bv[i]?inrK(bv[i]):''}</span><i style="height:${bv[i]?Math.max(6,bv[i]/bmax*100):4}%"></i><span class="ov-m">${mShort(m)}</span></div>`).join('')}</div>
-    ${bv.some(v=>v)?'':'<p class="ov-note">Add income to see your 6-month trend</p>'}</div>
+  const list=(rows,top,col)=>rows.map(([nm,v])=>`<div class="ov-li"><span class="ov-dot" style="background:${col(nm)}"></span><span class="nm">${esc(nm)}</span><span class="v">${inr(v)}</span><div class="ov-meter sm"><i style="width:${(v/top*100).toFixed(1)}%;background:${col(nm)}"></i></div></div>`).join('');
+  const savedTxt=!M.income?'Add income to see what you saved':saved<0?`You spent ${inr(-saved)} more than you earned`:`${rate.toFixed(0)}% of what you earned`;
+  return `<div class="ov">
+  <div class="ov-kpis">
+   <div class="ov-k ov-dark"><div class="ov-kt"><span class="ov-eye">Earned · ${mShort(k)}</span></div>
+    <div class="ov-n">${inr(M.income)}</div><p class="ov-s">${nIn?`${nIn} payment${nIn===1?'':'s'} received`:'Nothing added yet'}</p>
+    <button class="pill ov-add" data-act="modal" data-k="income">${ic('plus',16)} Add income</button></div>
+   <div class="ov-k c-pink"><div class="ov-kt"><span class="ov-eye">Spent · ${mShort(k)}</span><span class="ov-ico">${ic('wallet',19)}</span></div>
+    <div class="ov-n">${inr(M.total)}</div>${cap?meter(M.personal/cap*100,'var(--ink)')+`<p class="ov-s">${inr(Math.max(0,cap-M.personal))} left of ${inr(cap)} budget</p>`:`<p class="ov-s">${outs.length} categories</p>`}</div>
+   <div class="ov-k c-yellow"><div class="ov-kt"><span class="ov-eye">Saved · ${mShort(k)}</span><span class="ov-ico">${ic('save',19)}</span></div>
+    <div class="ov-n${M.income&&saved<0?' neg':''}">${M.income?inr(saved):'–'}</div>${M.income&&saved>0?meter(rate,'var(--olive2)'):''}<p class="ov-s">${savedTxt}</p></div>
   </div>
-  <div class="ov-stats">
-   <div class="ov-st c-pink"><div class="ov-ico">${ic('wallet',18)}</div><div class="eyebrow">Spent</div><div class="ov-n">${inr(M.total)}</div>
-    ${cap?meter(M.personal/cap*100,'var(--ink)')+`<small>${inr(M.personal)} of ${inr(cap)} budget</small>`:`<small>${outs.length} categories</small>`}</div>
-   <div class="ov-st c-yellow"><div class="ov-ico">${ic('save',18)}</div><div class="eyebrow">Saved</div><div class="ov-n${saved<0?' neg':''}">${inr(saved)}</div>
-    ${meter(rate,'var(--olive2)')}<small>${!M.income?'No earnings yet this month':saved<0?'Spent more than you earned':rate.toFixed(0)+'% of earnings kept'}</small></div>
-   <div class="ov-st c-blue"><div class="ov-ico">${ic('bank',18)}</div><div class="eyebrow">Net balance</div><div class="ov-n${net<0?' neg':''}">${inr(net)}</div>
-    <div class="ov-accs">${S.accounts.map(x=>`<span>${esc(x.n)} <b>${x.bal<0?'−':''}${inrK(Math.abs(x.bal))}</b></span>`).join('')}</div></div>
+  <div class="ov-row">
+   <div class="card c-white ov-box"><div class="ch ov-h"><h3>Need, want or business</h3><span class="muted" style="font-weight:600;font-size:15px">${mLabel(k)}</span></div>
+    <div class="ov-split">${types.map(t=>t[2]?`<i style="width:${(t[2]/tsum*100).toFixed(2)}%;background:${t[3]}"></i>`:'').join('')}</div>
+    <div class="ov-types">${types.map(([v,l,amt,c])=>`<button class="ov-ty" data-act="ovType" data-k="${v||'none'}"><span class="ov-dot" style="background:${c}"></span><span class="nm">${l}</span><span class="v">${inr(amt)}</span><span class="pc">${M.total?Math.round(amt/M.total*100):0}%</span></button>`).join('')}</div></div>
+   <div class="card c-white ov-box"><div class="ch ov-h"><h3>Where it went</h3><button class="linkbtn" data-act="go" data-k="money" data-tab="kharcha">All entries</button></div>
+    ${outs.length?list(outs,otop,nm=>catOf(nm).c):`<div class="empty">No expenses in ${mLabel(k)}.</div>`}</div>
   </div>
-  <div class="g g2" style="align-items:stretch">
-   <div class="card c-white"><div class="ch"><div><span class="eyebrow">Money in</span><h3>Where it came from</h3></div><span class="tag t-olive">${srcs.length} source${srcs.length===1?'':'s'}</span></div>
-    ${list(srcs,stop,()=>'var(--olive)','No earnings this month yet.<br>Tap <b>Add income</b> and write where it came from.')}</div>
-   <div class="card c-white"><div class="ch"><div><span class="eyebrow">Money out</span><h3>Where it went</h3></div><button class="linkbtn" data-act="go" data-k="money" data-tab="kharcha">All entries</button></div>
-    ${list(outs,otop,nm=>catOf(nm).c,`No expenses in ${mLabel(k)}.`)}</div>
-  </div>
-  <div class="card"><div class="ch"><h3>Your month</h3><span class="muted" style="font-weight:600">${n?`${n} day${n===1?'':'s'}`:'Not started'}</span></div>
-   <div class="ov-life">${life.map(([icn,l,v,c])=>`<div class="ov-lt"><span class="ov-ico" style="background:${c}">${ic(icn,17)}</span><div><div class="eyebrow">${l}</div><div class="v">${v}</div></div></div>`).join('')}</div></div>`;
+  <div class="card ov-box"><div class="ch ov-h"><h3>Your month</h3><span class="muted" style="font-weight:600;font-size:15px">${n?`${n} day${n===1?'':'s'}`:'Not started'}</span></div>
+   <div class="ov-life">${life.map(([icn,l,v,c])=>`<div class="ov-lt"><span class="ov-ico" style="background:${c}">${ic(icn,19)}</span><div><div class="ov-eye">${l}</div><div class="v">${v}</div></div></div>`).join('')}</div></div>
+  </div>`;
  }
  m_kharcha(){
   const u=this.ui,k=u.month,M=monthTotals(k),cap=S.settings.cap,pc=M.personal/cap*100,isNow=k===mKey(today());
@@ -1962,6 +1957,7 @@ class OS{
    case 'kAll':u.kAll=true;return R();
    case 'kCls':{const e=S.ledger.find(x=>x.id===k);if(!e)return;const v=b.dataset.v,def=defCls(e.cat);if(v===def)delete e.cls;else e.cls=v;return C()}
    case 'kClsF':u.kCls=k;return R();
+   case 'ovType':u.kCls=k;u.mTab='kharcha';return R();
    case 'kEdit':{const e=S.ledger.find(x=>x.id===k);if(!e)return;u.ed={id:e.id,amt:String(e.amt),cat:e.cat,note:e.note||'',acc:e.acc||'',d:e.d,cls:clsOf(e),clsSet:!!e.cls};u.modal='kedit';u.confirm=null;return R()}
    case 'edCat':if(u.ed){u.ed.cat=k;if(!u.ed.clsSet)u.ed.cls=defCls(k)}return R();
    case 'edCls':if(u.ed){u.ed.cls=k;u.ed.clsSet=true}return R();
