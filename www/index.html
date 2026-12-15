@@ -275,6 +275,7 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .erow .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .erow .a.inc{color:var(--olive2)}
 /* money overview */
+.seg.mtabs{padding:6px;gap:4px}.seg.mtabs button{padding:12px 24px;font-size:16.5px;font-weight:600}
 .ov{display:flex;flex-direction:column;gap:18px}
 .ov-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .ov-k{border-radius:26px;padding:24px 26px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--sh1);min-height:200px}
@@ -308,7 +309,7 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .ov-lt .ov-eye{font-size:12px}
 .ov-lt .v{font-family:var(--fd);font-size:26px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
 @container os (max-width:1100px){.ov-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.ov-n{font-size:38px}.ov-row{grid-template-columns:minmax(0,1fr)}.ov-life{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@container os (max-width:760px){.ov-kpis{grid-template-columns:minmax(0,1fr);gap:14px}.ov-k{min-height:0;padding:22px}.ov-n{font-size:40px}.ov-box{padding:22px}.ov-h h3{font-size:21px}.ov-li .nm{font-size:16px}.ov-li .v{font-size:17px}.ov-life{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-lt{flex-direction:column;align-items:flex-start;gap:10px}.ov-lt .v{font-size:22px}}
+@container os (max-width:760px){.seg.mtabs button{padding:10px 17px;font-size:15px}.ov-kpis{grid-template-columns:minmax(0,1fr);gap:14px}.ov-k{min-height:0;padding:22px}.ov-n{font-size:40px}.ov-box{padding:22px}.ov-h h3{font-size:21px}.ov-li .nm{font-size:16px}.ov-li .v{font-size:17px}.ov-life{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-lt{flex-direction:column;align-items:flex-start;gap:10px}.ov-lt .v{font-size:22px}}
 .ecls{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
 .ecls button{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--muted);line-height:1.3}
 .ecls button:hover{color:var(--ink)}
@@ -942,8 +943,8 @@ function blank(){const s=seed();Object.assign(s,{example:false,at:Date.now(),tas
 /* ======================= storage + sync (Firebase) ======================= */
 const PAY=[{n:'Union',icon:'bank',c:'#B6CAEB'},{n:'Kotak',icon:'bank',c:'#F5B8DB'},{n:'FamPay',icon:'card',c:'#F5D867'},{n:'Cash',icon:'cash',c:'#9AAB63'}],PAYN=PAY.map(p=>p.n);
 const payOpts=sel=>[...PAYN,...(sel&&!PAYN.includes(sel)?[sel]:[])].map(n=>`<option ${sel===n?'selected':''}>${esc(n)}</option>`).join('');
-/* payment accounts are Union, Kotak, FamPay, Cash; an old account stays only while it still holds money */
-function fixAccounts(){if(!S||!Array.isArray(S.accounts))return;const old=S.accounts;S.accounts=[...PAY.map(p=>old.find(x=>x.n===p.n)||{n:p.n,icon:p.icon,bal:0,c:p.c}),...old.filter(x=>!PAYN.includes(x.n)&&Math.round(x.bal||0)!==0)]}
+/* payment accounts are Union, Kotak, FamPay, Cash; an old account stays only while it holds positive money; empty or negative ones are dropped */
+function fixAccounts(){if(!S||!Array.isArray(S.accounts))return;const old=S.accounts;S.accounts=[...PAY.map(p=>old.find(x=>x.n===p.n)||{n:p.n,icon:p.icon,bal:0,c:p.c}),...old.filter(x=>!PAYN.includes(x.n)&&Math.round(x.bal||0)>0)]}
 const LS='eira-v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(_){S=null}
 if(!S||S.v!==2)S=seed();
@@ -1406,7 +1407,7 @@ class OS{
   const u=this.ui,tabs=[['overview','Overview'],['kharcha','Kharcha'],['insights','Insights'],['accounts','Accounts'],['budgets','Budgets']];
   const isNow=u.month===mKey(today());
   return `${this.head('Money','',`<div class="datebar"><button class="rbtn sm lt" data-act="month" data-d="-1" aria-label="Previous month">${ic('cl',15)}</button><span class="lbl">${mLabel(u.month)}</span><button class="rbtn sm lt" data-act="month" data-d="1" aria-label="Next month" ${isNow?'disabled':''}>${ic('cr',15)}</button></div>`)}
-  <div class="seg" role="tablist" style="align-self:flex-start;max-width:100%;overflow-x:auto">${tabs.map(([k,l])=>`<button class="${u.mTab===k?'on':''}" data-act="mTab" data-k="${k}">${l}</button>`).join('')}</div>
+  <div class="seg mtabs" role="tablist" style="align-self:flex-start;max-width:100%;overflow-x:auto">${tabs.map(([k,l])=>`<button class="${u.mTab===k?'on':''}" data-act="mTab" data-k="${k}">${l}</button>`).join('')}</div>
   ${this['m_'+u.mTab]()}`;
  }
  m_overview(){
