@@ -881,14 +881,14 @@ function seed(){
    if(i===0)log[T]=5;if(i===1)log[T]=1;if(i===2)log[T]=8;if(i===4)log[T]=10;
    return {id:'h'+i,n:x[0],icon:x[1],color:x[2],type:x[3],target:x[4],unit:x[5],since:D(-140),log}});
  const ledger=[],money=[];const mk=mKey(T);
- const TPL=[[1,9000,'Rent','Room rent','Bank',0],[2,700,'Gym fee','Gym fee','UPI',0],[3,1850,'Gym food','Monthly groceries','UPI',1],[12,1420,'Gym food','Whey refill','UPI',1],[21,1210,'Gym food','Weekly groceries','UPI',1],[6,420,'Travel','Bus pass','UPI',1],[15,380,'Travel','Cab to studio','UPI',1],[26,300,'Travel','Metro top-up','UPI',1],[9,860,'Outings',"Friend's birthday",'UPI',1],[22,780,'Outings','Movie and dinner','UPI',1],[18,450,'Clothes','Gym tee','UPI',1],[14,260,'Misc','Haircut','Cash',1],[5,499,'Learning','Online course','UPI',1],[20,600,'Ghar/People','Gift for Maa','Cash',1],[1,12000,'Salary','Editor payout','Bank',0],[7,1850,'Tools','Editing software','Bank',1],[10,2499,'Phone/Assets','Lavalier mic','Bank',1]];
+ const TPL=[[1,9000,'Rent','Room rent','Union',0],[2,700,'Gym fee','Gym fee','Kotak',0],[3,1850,'Gym food','Monthly groceries','Kotak',1],[12,1420,'Gym food','Whey refill','Kotak',1],[21,1210,'Gym food','Weekly groceries','Kotak',1],[6,420,'Travel','Bus pass','Kotak',1],[15,380,'Travel','Cab to studio','Kotak',1],[26,300,'Travel','Metro top-up','Kotak',1],[9,860,'Outings',"Friend's birthday",'Kotak',1],[22,780,'Outings','Movie and dinner','Kotak',1],[18,450,'Clothes','Gym tee','Kotak',1],[14,260,'Misc','Haircut','Cash',1],[5,499,'Learning','Online course','Kotak',1],[20,600,'Ghar/People','Gift for Maa','Cash',1],[1,12000,'Salary','Editor payout','Union',0],[7,1850,'Tools','Editing software','Union',1],[10,2499,'Phone/Assets','Lavalier mic','Union',1]];
  for(let m=5;m>=0;m--){const k=addMonths(mk,-m),dim=daysIn(k);
   TPL.forEach((x,j)=>{if(x[2]==='Phone/Assets'&&m%3)return;const day=Math.min(x[0],dim),d=`${k}-${pad(day)}`;if(d>T)return;if(d===T)return;
    const f=x[5]?.8+rnd(m*31+j)*.35:1;ledger.push({id:uid(),d,amt:Math.round(x[1]*f/10)*10,cat:x[2],note:x[3],acc:x[4]})});
-  [[25,38000,'Channel payout','Bank'],[27,18000,'Client edit','Bank'],[20,6000,'From home','FamPay']].forEach((x,j)=>{const d=`${k}-${pad(Math.min(x[0],dim))}`;if(d>T)return;money.push({id:uid(),d,k:'Income',amt:Math.round(x[1]*(.85+rnd(m*7+j)*.3)/100)*100,note:x[2],acc:x[3]})});
+  [[25,38000,'Channel payout','Union'],[27,18000,'Client edit','Kotak'],[20,6000,'From home','FamPay']].forEach((x,j)=>{const d=`${k}-${pad(Math.min(x[0],dim))}`;if(d>T)return;money.push({id:uid(),d,k:'Income',amt:Math.round(x[1]*(.85+rnd(m*7+j)*.3)/100)*100,note:x[2],acc:x[3]})});
  }
- ledger.push({id:uid(),d:T,amt:340,cat:'Gym food',note:'Paneer and oats',acc:'UPI'},{id:uid(),d:T,amt:120,cat:'Misc',note:'Chai and snacks',acc:'Cash'});
- money.push({id:uid(),d:D(-2),k:'Transfer',amt:3000,note:'Bank to UPI',acc:'Bank',to:'UPI'});
+ ledger.push({id:uid(),d:T,amt:340,cat:'Gym food',note:'Paneer and oats',acc:'Kotak'},{id:uid(),d:T,amt:120,cat:'Misc',note:'Chai and snacks',acc:'Cash'});
+ money.push({id:uid(),d:D(-2),k:'Transfer',amt:3000,note:'Union to Kotak',acc:'Union',to:'Kotak'});
  const focus=[];const subs=['Study','Work','Study','Reading'];
  for(let i=119;i>=0;i--){const d=D(-i);if(rnd(i*13)<.12&&i>0)continue;let s=6.5+rnd(i*3)*2;const n=2+Math.floor(rnd(i*5)*3);
   for(let j=0;j<n;j++){const len=Math.round((.5+rnd(i*7+j)*1.75)*4)/4;const e=s+len;if(e>23)break;if(i===0&&e>h)break;focus.push({id:uid(),d,s,e,sub:subs[Math.floor(rnd(i*11+j)*4)]});s=e+.75+rnd(i*17+j)*3}}
@@ -897,7 +897,7 @@ function seed(){
  return {v:2,at:0,example:true,profile:{name:''},
   settings:{h24:false,sec:true,flip:false,showClock:true,size:100,font:'display',flipColor:'ink',bg:{home:'cream',focus:'pink',ambient:'night'},checkin:'22:00',cap:20000},
   goal:{name:'Semester exams',date:D(48)},tasks,habits,cats:DEF_CATS.map(c=>({...c})),
-  accounts:[{n:'UPI',icon:'phone',bal:8420,c:'#F5B8DB'},{n:'Bank',icon:'bank',bal:42150,c:'#B6CAEB'},{n:'FamPay',icon:'card',bal:1260,c:'#F5D867'},{n:'Cash',icon:'cash',bal:2300,c:'#9AAB63'}],
+  accounts:[{n:'Union',icon:'bank',bal:42150,c:'#B6CAEB'},{n:'Kotak',icon:'bank',bal:8420,c:'#F5B8DB'},{n:'FamPay',icon:'card',bal:1260,c:'#F5D867'},{n:'Cash',icon:'cash',bal:2300,c:'#9AAB63'}],
   ledger,money,focus,journals,scratch:'Thumbnail idea: split face + big "?"\nAsk Rohan for the mic adapter\nDBMS: revise 4NF too',
   mixer:{rain:60,cafe:20,brown:40},active:'t1',ciDone:{},carryDone:{}};
 }
@@ -905,9 +905,14 @@ function blank(){const s=seed();Object.assign(s,{example:false,at:Date.now(),tas
  s.habits=[];s.reflect=[];s.memory=[];s.accounts.forEach(a=>a.bal=0);return s}
 
 /* ======================= storage + sync (Firebase) ======================= */
+const PAY=[{n:'Union',icon:'bank',c:'#B6CAEB'},{n:'Kotak',icon:'bank',c:'#F5B8DB'},{n:'FamPay',icon:'card',c:'#F5D867'},{n:'Cash',icon:'cash',c:'#9AAB63'}],PAYN=PAY.map(p=>p.n);
+const payOpts=sel=>[...PAYN,...(sel&&!PAYN.includes(sel)?[sel]:[])].map(n=>`<option ${sel===n?'selected':''}>${esc(n)}</option>`).join('');
+/* payment accounts are Union, Kotak, FamPay, Cash; an old account stays only while it still holds money */
+function fixAccounts(){if(!S||!Array.isArray(S.accounts))return;const old=S.accounts;S.accounts=[...PAY.map(p=>old.find(x=>x.n===p.n)||{n:p.n,icon:p.icon,bal:0,c:p.c}),...old.filter(x=>!PAYN.includes(x.n)&&Math.round(x.bal||0)!==0)]}
 const LS='eira-v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(_){S=null}
 if(!S||S.v!==2)S=seed();
+fixAccounts();
 let BGIMG={};try{BGIMG=JSON.parse(localStorage.getItem('eira-bg')||'{}')}catch(_){}
 let JAT={};try{JAT=JSON.parse(localStorage.getItem('eira-jat')||'{}')}catch(_){}
 const SYNC={state:'off',user:null,unsubs:[],pushed:{},timer:null,gotMain:false,gotJ:false};
@@ -941,7 +946,7 @@ function onbGoogle(){
 function onbLocal(){onbMark();EiraOnb.close()}
 function subscribe(uid){
  SYNC.unsubs.push(EiraFB.watchDoc(`users/${uid}/eira/main`,d=>{
-  if(d&&d.json&&d.at>S.at){try{const n=JSON.parse(d.json);if(n&&n.v===2){const fresh=S.at===0;const j=fresh?Object.fromEntries(Object.entries(S.journals).filter(([k])=>JAT[k.slice(0,7)])):S.journals;S={...n,journals:j};SYNC.pushed.main=d.json;saveLocal();renderAll()}}catch(_){}}
+  if(d&&d.json&&d.at>S.at){try{const n=JSON.parse(d.json);if(n&&n.v===2){const fresh=S.at===0;const j=fresh?Object.fromEntries(Object.entries(S.journals).filter(([k])=>JAT[k.slice(0,7)])):S.journals;S={...n,journals:j};fixAccounts();SYNC.pushed.main=d.json;saveLocal();renderAll()}}catch(_){}}
   else if(d&&d.json&&d.at===S.at)SYNC.pushed.main=d.json;
   SYNC.gotMain=true;if(S.at>0)queuePush(true);
   if(SYNC.state==='connecting'||SYNC.state==='error')SYNC.state='synced';paintSync();
@@ -968,7 +973,8 @@ const MEM=()=>(S.memory=S.memory||[]);
 const rkind=k=>RKINDS.find(x=>x[0]===k)||RKINDS[1];
 const catOf=n=>S.cats.find(c=>c.n===n)||{n,b:0,t:'Other',g:'Personal',c:'#D8CBB2'};
 const CLS=[['Need','Need'],['Want','Want'],['Business','Business']];
-const clsOf=e=>{if(e.cls)return e.cls;const c=catOf(e.cat);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''};
+const defCls=n=>{const c=catOf(n);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''};
+const clsOf=e=>e.cls||defCls(e.cat);
 function monthTotals(k){
  const by={};S.cats.forEach(c=>by[c.n]=0);let needs=0,wants=0,other=0,biz=0;
  S.ledger.forEach(e=>{if(mKey(e.d)!==k)return;by[e.cat]=(by[e.cat]||0)+e.amt;const t=clsOf(e);if(t==='Business')biz+=e.amt;else if(t==='Need')needs+=e.amt;else if(t==='Want')wants+=e.amt;else other+=e.amt});
@@ -1024,7 +1030,7 @@ function parsePayment(txt){
  const vpa=t.match(/([a-z0-9._-]+)@[a-z]+/i);if(!who&&vpa)who=vpa[1];
  let d=today();const dm=t.match(/(\d{1,2})[-\/ ]([A-Za-z]{3}|\d{1,2})[-\/ ,]+(\d{2,4})/);
  if(dm){let mo=isNaN(dm[2])?MON.findIndex(x=>x.toLowerCase()===dm[2].slice(0,3).toLowerCase()):+dm[2]-1;let y=+dm[3];if(y<100)y+=2000;if(mo>=0&&mo<12){const dd=new Date(y,mo,+dm[1]);if(!isNaN(dd)&&iso(dd)<=today())d=iso(dd)}}
- const acc=/fampay/i.test(t)?'FamPay':/card|debit card|a\/c|account|bank/i.test(t)&&!/upi/i.test(t)?'Bank':'UPI';
+ const acc=/fampay/i.test(t)?'FamPay':/kotak/i.test(t)?'Kotak':'Union';
  const app=(t.match(/google pay|gpay|phonepe|paytm|bhim|fampay|amazon pay|cred/i)||[''])[0];
  return {amt,note:who?who.replace(/\b\w/g,c=>c.toUpperCase()):(app?app+' payment':'Payment'),cat:guessCat(t+' '+who),d,acc,credit,app};
 }
@@ -1107,7 +1113,7 @@ function applyActions(list){
  list.slice(0,12).forEach(a=>{try{if(!a||typeof a!=='object')return;
   if(a.type==='add_task'&&a.t){const d=okDay(a.day)&&a.day>=T?a.day:T;(S.tasks[d]=S.tasks[d]||[]).push({id:uid(),t:String(a.t).slice(0,120),pri:a.pri==='top'?'top':'normal',tag:['study','work','health','reading','personal'].includes(a.tag)?a.tag:'personal',est:Math.min(480,Math.max(5,Math.round(+a.est||30))),done:false,subs:[]});out.push(`Task added for ${rel(d)===dayLabel(d)?rel(d):rel(d).toLowerCase()}: ${String(a.t).slice(0,60)}`)}
   else if(a.type==='complete_task'&&a.t){const q=String(a.t).toLowerCase(),t=(S.tasks[T]||[]).find(x=>!x.done&&(x.t.toLowerCase()===q||x.t.toLowerCase().includes(q)||q.includes(x.t.toLowerCase())));if(t){t.done=true;out.push(`Marked done: ${t.t}`)}}
-  else if(a.type==='add_expense'&&+a.amt>0){const d=okDay(a.day)&&a.day<=T?a.day:T,cat=S.cats.some(c=>c.n===a.cat)?a.cat:guessCat(String(a.note||''));const e={id:uid(),d,amt:Math.round(+a.amt),cat,note:String(a.note||'').slice(0,60),acc:'UPI'};S.ledger.push(e);const ac=S.accounts.find(x=>x.n==='UPI');if(ac)ac.bal-=e.amt;out.push(`Expense added: ${inr(e.amt)} · ${cat}`)}
+  else if(a.type==='add_expense'&&+a.amt>0){const d=okDay(a.day)&&a.day<=T?a.day:T,cat=S.cats.some(c=>c.n===a.cat)?a.cat:guessCat(String(a.note||''));const e={id:uid(),d,amt:Math.round(+a.amt),cat,note:String(a.note||'').slice(0,60),acc:'Union'};S.ledger.push(e);const ac=S.accounts.find(x=>x.n==='Union');if(ac)ac.bal-=e.amt;out.push(`Expense added: ${inr(e.amt)} · ${cat}`)}
   else if(a.type==='add_reflection'&&a.text){const k=RKINDS.some(x=>x[0]===a.kind)?a.kind:'lesson';RF().push({id:uid(),d:T,at:Date.now(),kind:k,text:String(a.text).slice(0,1500)});out.push(`Saved to your reflect log: ${rkind(k)[1]}`)}
   else if(a.type==='log_habit'&&a.n){const q=String(a.n).toLowerCase(),h=S.habits.find(x=>x.n.toLowerCase()===q)||S.habits.find(x=>x.n.toLowerCase().includes(q));if(h){h.log[T]=h.type==='binary'?1:Math.max(hVal(h,T),h.target);out.push(`Habit done: ${h.n}`)}}
   else if(a.type==='remember'&&a.text){MEM().push({id:uid(),t:String(a.text).slice(0,400),d:T});if(MEM().length>60)S.memory=MEM().slice(-60);out.push('Remembered for later')}
@@ -1143,8 +1149,8 @@ const instances=[];
 class OS{
  constructor(el){
   this.el=el;
-  this.ui={page:'home',mode:'home',panel:'tasks',modal:null,mTab:'overview',kAmt:'',kCat:'Gym food',kBiz:false,kNote:'',kDate:today(),kAcc:'UPI',kq:'',kAll:false,month:mKey(today()),range:'Week',tlDay:today(),taskDay:today(),jDay:today(),habitSel:null,setMode:'home',pulseI:5,qi:0,
-   nt:{t:'',pri:'normal',est:30,tag:'study'},hd:{n:'',icon:'drop',color:'blue',type:'binary',target:8,unit:'glasses'},log:{sub:'Study',dur:45,start:'',day:today()},tr:{from:'Bank',to:'UPI',amt:''},inc:{amt:'',note:'',acc:'Bank'},q:'',ai:'',jPlan:'',paste:'',parsed:null,scan:null,scanBusy:false,confirm:null,budDraft:null,subIn:{},rf:{kind:'mistake',text:''},rfFilter:'all',jTab:'day'};
+  this.ui={page:'home',mode:'home',panel:'tasks',modal:null,mTab:'overview',kAmt:'',kCat:'Gym food',kBiz:false,kNote:'',kDate:today(),kAcc:'Union',kq:'',kAll:false,month:mKey(today()),range:'Week',tlDay:today(),taskDay:today(),jDay:today(),habitSel:null,setMode:'home',pulseI:5,qi:0,
+   nt:{t:'',pri:'normal',est:30,tag:'study'},hd:{n:'',icon:'drop',color:'blue',type:'binary',target:8,unit:'glasses'},log:{sub:'Study',dur:45,start:'',day:today()},tr:{from:'Union',to:'Cash',amt:''},inc:{amt:'',note:'',acc:'Union'},q:'',ai:'',jPlan:'',paste:'',parsed:null,scan:null,scanBusy:false,confirm:null,budDraft:null,subIn:{},rf:{kind:'mistake',text:''},rfFilter:'all',jTab:'day'};
   ['click','input','change','keydown','paste'].forEach(ev=>el.addEventListener(ev,e=>this[ev](e)));
   el.addEventListener('mouseover',e=>{const p=e.target.closest('[data-pulse]');if(p&&+p.dataset.pulse!==this.ui.pulseI){this.ui.pulseI=+p.dataset.pulse;this.el.querySelectorAll('[data-pulsewrap]').forEach(w=>w.innerHTML=this.pulseChart())}});
   this.jumpTop=true;this.render();
@@ -1408,7 +1414,7 @@ class OS{
   const fc=u.kCls||'',cnt=t=>all.filter(e=>clsOf(e)===t).length,list=fc?all.filter(e=>clsOf(e)===(fc==='none'?'':fc)):all;
   const shown=u.kAll||q||fc?list:list.slice(0,14);
   let lastD='',rows='';shown.forEach(e=>{if(e.d!==lastD){lastD=e.d;rows+=`<div class="daygrp"><span>${rel(e.d)}</span><span class="num">${inr(dayTotal(e.d))}</span></div>`}const c=catOf(e.cat);
-   rows+=`<div class="erow"><span class="dot" style="background:${c.c}"></span><div class="nt"><b>${esc(e.note||e.cat)}</b><span>${esc(e.cat)}${e.acc?' · '+esc(e.acc):''}</span><div class="ecls" role="group" aria-label="Type">${CLS.map(([v,l])=>`<button class="${clsOf(e)===v?'on':''} t-${v}" data-act="kCls" data-k="${e.id}" data-v="${v}" aria-pressed="${clsOf(e)===v}">${l}</button>`).join('')}</div></div><span class="a">${inr(e.amt)}</span><button class="ibtn del" data-act="kDel" data-k="${e.id}" aria-label="Delete">${ic('x',15)}</button></div>`});
+   rows+=`<div class="erow"><span class="dot" style="background:${c.c}"></span><div class="nt"><b>${esc(e.note||e.cat)}</b><span>${esc(e.cat)}${e.acc?' · '+esc(e.acc):''}</span><div class="ecls" role="group" aria-label="Type">${CLS.map(([v,l])=>`<button class="${clsOf(e)===v?'on':''} t-${v}" data-act="kCls" data-k="${e.id}" data-v="${v}" aria-pressed="${clsOf(e)===v}">${l}</button>`).join('')}</div></div><span class="a">${inr(e.amt)}</span><button class="ibtn" data-act="kEdit" data-k="${e.id}" aria-label="Edit">${ic('edit',15)}</button><button class="ibtn del" data-act="kDel" data-k="${e.id}" aria-label="Delete">${ic('x',15)}</button></div>`});
   return `<div class="g g21" style="align-items:start">
    <div class="g">
     <div class="card c-pink">
@@ -1423,7 +1429,7 @@ class OS{
      <div class="row" style="justify-content:space-between;margin:16px 0 10px"><span class="eyebrow">Category</span><div class="seg wh" style="padding:3px">${[[false,'Personal'],[true,'Business']].map(([v,l])=>`<button type="button" class="${u.kBiz===v?'on':''}" style="padding:5px 12px;font-size:12.5px" data-act="kBiz" data-k="${v?1:0}">${l}</button>`).join('')}</div></div>
      <div class="cats">${cats.map(c=>`<button type="button" class="cat ${u.kCat===c.n?'on':''}" data-act="kCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
      <div class="addfields" style="margin-top:14px"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note">
-      <select class="inp" data-ch="kAcc" aria-label="Paid from">${S.accounts.map(a=>`<option ${u.kAcc===a.n?'selected':''}>${a.n}</option>`).join('')}</select>
+      <select class="inp" data-ch="kAcc" aria-label="Paid from">${payOpts(u.kAcc)}</select>
       <input class="inp" type="date" value="${u.kDate}" max="${today()}" data-ch="kDate" aria-label="Date"></div>
      <div class="row" style="margin-top:14px;flex-wrap:wrap;gap:8px"><button class="pill" type="submit" style="flex:1">${ic('plus',16)} Add expense</button>
       <button type="button" class="pill soft" data-act="modal" data-k="paste">${ic('clip',16)} Paste payment</button>
@@ -1687,12 +1693,12 @@ class OS{
     <button class="pill big" type="submit">Add task</button></form>`}
   if(k==='expq'){const cats=S.cats.filter(c=>c.g!=='Business');inner=head('New expense')+`<form class="g" style="gap:14px" data-form="kAdd"><label class="amtin"><span>₹</span><input inputmode="decimal" placeholder="0" value="${esc(u.kAmt)}" data-in="kAmt" aria-label="Amount"></label>
     <div class="cats">${S.cats.map(c=>`<button type="button" class="cat ${u.kCat===c.n?'on':''}" data-act="kCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
-    <div class="addfields"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note"><select class="inp" data-ch="kAcc" aria-label="Paid from">${S.accounts.map(a=>`<option ${u.kAcc===a.n?'selected':''}>${a.n}</option>`).join('')}</select><input class="inp" type="date" value="${u.kDate}" max="${today()}" data-ch="kDate" aria-label="Date"></div>
+    <div class="addfields"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note"><select class="inp" data-ch="kAcc" aria-label="Paid from">${payOpts(u.kAcc)}</select><input class="inp" type="date" value="${u.kDate}" max="${today()}" data-ch="kDate" aria-label="Date"></div>
     <button class="pill big" type="submit">Add expense</button></form>`}
   if(k==='paste'){const p=u.parsed;inner=head('Paste payment')+`<p class="muted" style="font-size:14px;line-height:1.5">Copy the payment message or SMS from GPay, PhonePe, Paytm or your bank, and paste it here. Eira reads the amount, who you paid and the date.</p>
     <textarea class="inp" rows="4" placeholder="e.g. Paid ₹349 to Zomato via Google Pay on 28 Nov 2026. UPI Ref 4387..." data-in="paste" aria-label="Payment message">${esc(u.paste)}</textarea>
     ${p?(p.busy?`<div class="empty"><span class="dots"><span></span><span></span><span></span></span><br>Reading the screenshot…</div>`:p.fail?`<div class="empty" style="text-align:left">${esc(p.fail)}</div>`:`<div class="card c-blue" style="padding:16px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><span class="big-n" style="font-size:32px">${inr(p.amt)}</span><span class="tag" style="background:var(--white)">${p.credit?'Money received':'Expense'}</span></div>
-     <div class="g g2" style="gap:8px;margin-top:12px"><input class="inp" value="${esc(p.note)}" data-in="pp" data-k="note" aria-label="Note"><select class="inp" data-ch="pp" data-k="cat" aria-label="Category">${S.cats.map(c=>`<option ${p.cat===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select><select class="inp" data-ch="pp" data-k="acc" aria-label="Account">${S.accounts.map(a=>`<option ${p.acc===a.n?'selected':''}>${a.n}</option>`).join('')}</select><input class="inp" type="date" value="${p.d}" max="${today()}" data-ch="pp" data-k="d" aria-label="Date"></div>
+     <div class="g g2" style="gap:8px;margin-top:12px"><input class="inp" value="${esc(p.note)}" data-in="pp" data-k="note" aria-label="Note"><select class="inp" data-ch="pp" data-k="cat" aria-label="Category">${S.cats.map(c=>`<option ${p.cat===c.n?'selected':''}>${esc(c.n)}</option>`).join('')}</select><select class="inp" data-ch="pp" data-k="acc" aria-label="Account">${payOpts(p.acc)}</select><input class="inp" type="date" value="${p.d}" max="${today()}" data-ch="pp" data-k="d" aria-label="Date"></div>
      <button class="pill big" style="width:100%;margin-top:12px" data-act="pasteAdd">${p.credit?'Add as income':'Add expense'}</button></div>`):''}
     <div class="row" style="gap:8px;flex-wrap:wrap"><button class="pill soft" data-act="pasteRead">Read message</button><label class="pill soft" style="cursor:pointer">${ic('image',15)} Use a screenshot<input type="file" accept="image/*" class="hidden-file" data-ch="payShot" aria-label="Payment screenshot"></label></div>
     <p class="muted" style="font-size:12.5px">Faster: in GPay, PhonePe, Paytm or your SMS app, tap Share and pick Eira. It opens here already filled in.</p>`}
@@ -1720,8 +1726,13 @@ class OS{
     <label class="amtin"><span>₹</span><input inputmode="numeric" placeholder="0" value="${esc(t.amt)}" data-in="tr" data-k="amt" aria-label="Amount"></label>
     <p class="muted" style="font-size:13.5px">${t.from} has ${inr(f?f.bal:0)}.</p><button class="pill big" data-act="trDo">Move money</button>`}
   if(k==='income'){const t=u.inc;inner=head('Add income')+`<label class="amtin"><span>₹</span><input inputmode="numeric" placeholder="0" value="${esc(t.amt)}" data-in="inc" data-k="amt" aria-label="Amount"></label>
-    <div class="g g2" style="gap:10px"><input class="inp" placeholder="From (e.g. Client edit)" value="${esc(t.note)}" data-in="inc" data-k="note" aria-label="Source"><select class="inp" data-ch="inc" data-k="acc" aria-label="Into account">${S.accounts.map(a=>`<option ${t.acc===a.n?'selected':''}>${a.n}</option>`).join('')}</select></div>
+    <div class="g g2" style="gap:10px"><input class="inp" placeholder="From (e.g. Client edit)" value="${esc(t.note)}" data-in="inc" data-k="note" aria-label="Source"><select class="inp" data-ch="inc" data-k="acc" aria-label="Into account">${payOpts(t.acc)}</select></div>
     <button class="pill big" data-act="incAdd">Add income</button>`}
+  if(k==='kedit'&&u.ed){const t=u.ed;inner=head('Edit expense')+`<label class="amtin"><span>₹</span><input inputmode="decimal" placeholder="0" value="${esc(t.amt)}" data-in="ed" data-k="amt" aria-label="Amount"></label>
+    <div class="cats">${S.cats.map(c=>`<button type="button" class="cat ${t.cat===c.n?'on':''}" data-act="edCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="eyebrow">Type</span><div class="seg wh" style="padding:3px">${CLS.map(([v,l])=>`<button type="button" class="${t.cls===v?'on':''}" style="padding:5px 12px;font-size:12.5px" data-act="edCls" data-k="${v}">${l}</button>`).join('')}</div></div>
+    <div class="addfields"><input class="inp note" placeholder="Note (optional)" value="${esc(t.note)}" data-in="ed" data-k="note" aria-label="Note"><select class="inp" data-ch="ed" data-k="acc" aria-label="Paid from">${payOpts(t.acc)}</select><input class="inp" type="date" value="${t.d}" max="${today()}" data-ch="ed" data-k="d" aria-label="Date"></div>
+    <button class="pill big" data-act="edSave">Save changes</button>`}
   if(k==='goal'){inner=head('Goal countdown')+`<div class="field">What are you counting down to?<input class="inp" value="${esc(u.gd?u.gd.name:S.goal.name)}" data-in="gd" data-k="name"></div><div class="field">Date<input class="inp" type="date" value="${u.gd?u.gd.date:S.goal.date}" min="${today()}" data-ch="gd" data-k="date"></div><button class="pill big" data-act="goalSave">Save goal</button>`}
   if(k==='journals'){const ks=Object.keys(S.journals).sort().reverse();inner=head('All entries')+(ks.length?`<div class="g" style="gap:8px">${ks.map(d=>{const j=S.journals[d],mc=(MOODS.find(m=>m[0]===j.mood)||[0,0,'var(--card2)'])[2];return `<button class="jitem" data-act="jOpen" data-k="${d}"><span class="d"><span style="width:10px;height:10px;border-radius:50%;background:${mc}"></span>${dayLabel(d)}<span class="muted" style="margin-left:auto;font-size:12.5px">${words(j.text)} words</span></span><p>${esc(j.text)}</p></button>`}).join('')}</div>`:'<div class="empty">No journal entries yet.</div>')}
   if(k==='timerSet'){inner=head('Timer settings')+`${[['work','Focus'],['short','Short break'],['long','Long break']].map(([k2,l])=>`<div class="opt"><span>${l}</span><div class="stepper"><button data-act="tDur" data-k="${k2}" data-d="-5" aria-label="Less">−</button><span>${TM.dur[k2]} min</span><button data-act="tDur" data-k="${k2}" data-d="5" aria-label="More">+</button></div></div>`).join('')}
@@ -1825,7 +1836,7 @@ class OS{
  applyShot(r){
   const u=this.ui;
   if(!r||!(+r.amt>0)){u.parsed={fail:"Couldn't read an amount from that screenshot."};return renderAll()}
-  u.parsed={amt:Math.round(+r.amt),note:String(r.to||r.app||'Payment').slice(0,60),cat:S.cats.some(c=>c.n===r.cat)?r.cat:guessCat(String(r.to||'')),d:/^\d{4}-\d\d-\d\d$/.test(r.date||'')&&r.date<=today()?r.date:today(),acc:/fampay/i.test(r.app||'')?'FamPay':'UPI',credit:!!r.credit};renderAll();
+  u.parsed={amt:Math.round(+r.amt),note:String(r.to||r.app||'Payment').slice(0,60),cat:S.cats.some(c=>c.n===r.cat)?r.cat:guessCat(String(r.to||'')),d:/^\d{4}-\d\d-\d\d$/.test(r.date||'')&&r.date<=today()?r.date:today(),acc:/fampay/i.test(r.app||'')?'FamPay':/kotak/i.test((r.app||'')+' '+(r.note||''))?'Kotak':'Union',credit:!!r.credit};renderAll();
  }
 
  /* ---------- events ---------- */
@@ -1840,7 +1851,7 @@ class OS{
   if(f==='addTask'||f==='addTaskQ'){const v=u.nt.t.trim();if(!v)return this.toast('Type a task first');const d=f==='addTask'?u.taskDay:u.taskDay>=T?u.taskDay:T;(S.tasks[d]=S.tasks[d]||[]).push({id:uid(),t:v,pri:u.nt.pri,tag:u.nt.tag,est:+u.nt.est,done:false,subs:[]});u.nt={...u.nt,t:'',pri:'normal'};if(f==='addTaskQ')u.modal=null;persist();renderAll();return this.toast(`Added to ${rel(d).toLowerCase()==='today'?'today':rel(d)}`)}
   if(f==='addSub'){const id=formEl.dataset.id,v=(u.subIn[id]||'').trim();if(!v)return;const x=findTask(id);if(x){(x.t.subs=x.t.subs||[]).push({t:v,done:false});u.subIn[id]='';persist();renderAll()}return}
   if(f==='kAdd'){const v=parseFloat(u.kAmt);if(!(v>0))return this.toast('Enter an amount first');const e={id:uid(),d:u.kDate||T,amt:Math.round(v),cat:u.kCat,note:u.kNote.trim(),acc:u.kAcc};S.ledger.push(e);const a=S.accounts.find(x=>x.n===e.acc);if(a)a.bal-=e.amt;u.kAmt='';u.kNote='';if(u.modal==='expq')u.modal=null;persist();renderAll();this.lastAdd=e.id;return this.toast(`${inr(e.amt)} added to ${e.cat}`,'kUndoAdd')}
-  if(f==='ciAdd'){const v=Math.round(parseFloat(CI.amt));if(!(v>0))return this.toast('Enter an amount');S.ledger.push({id:uid(),d:T,amt:v,cat:CI.cat,note:'',acc:'UPI'});const a=S.accounts.find(x=>x.n==='UPI');if(a)a.bal-=v;CI.amt='';CI.k=false;persist();renderAll();return this.toast(`${inr(v)} added`)}
+  if(f==='ciAdd'){const v=Math.round(parseFloat(CI.amt));if(!(v>0))return this.toast('Enter an amount');S.ledger.push({id:uid(),d:T,amt:v,cat:CI.cat,note:'',acc:'Union'});const a=S.accounts.find(x=>x.n==='Union');if(a)a.bal-=v;CI.amt='';CI.k=false;persist();renderAll();return this.toast(`${inr(v)} added`)}
   if(f==='ai'){const q=u.ai.trim();if(!q||AI.busy)return;u.ai='';this.aiAsk(q,q,'chat');return}
  }
  click(e){
@@ -1903,8 +1914,15 @@ class OS{
    case 'kBiz':u.kBiz=k==='1';u.kCat=S.cats.find(c=>u.kBiz?c.g==='Business':c.g!=='Business').n;return R();
    case 'kCat':u.kCat=k;return R();
    case 'kAll':u.kAll=true;return R();
-   case 'kCls':{const e=S.ledger.find(x=>x.id===k);if(!e)return;const v=b.dataset.v,def=(()=>{const c=catOf(e.cat);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''})();if(v===def)delete e.cls;else e.cls=v;return C()}
+   case 'kCls':{const e=S.ledger.find(x=>x.id===k);if(!e)return;const v=b.dataset.v,def=defCls(e.cat);if(v===def)delete e.cls;else e.cls=v;return C()}
    case 'kClsF':u.kCls=k;return R();
+   case 'kEdit':{const e=S.ledger.find(x=>x.id===k);if(!e)return;u.ed={id:e.id,amt:String(e.amt),cat:e.cat,note:e.note||'',acc:e.acc||'',d:e.d,cls:clsOf(e),clsSet:!!e.cls};u.modal='kedit';u.confirm=null;return R()}
+   case 'edCat':if(u.ed){u.ed.cat=k;if(!u.ed.clsSet)u.ed.cls=defCls(k)}return R();
+   case 'edCls':if(u.ed){u.ed.cls=k;u.ed.clsSet=true}return R();
+   case 'edSave':{const t=u.ed,e=t&&S.ledger.find(x=>x.id===t.id);if(!e)return;const v=Math.round(parseFloat(t.amt));if(!(v>0))return this.toast('Enter an amount');
+    const oa=S.accounts.find(x=>x.n===e.acc);if(oa)oa.bal+=e.amt;
+    Object.assign(e,{amt:v,cat:t.cat,note:t.note.trim(),acc:t.acc,d:t.d&&t.d<=T?t.d:e.d});if(t.cls===defCls(e.cat))delete e.cls;else e.cls=t.cls;
+    const na=S.accounts.find(x=>x.n===e.acc);if(na)na.bal-=e.amt;u.modal=null;u.ed=null;C();return this.toast(`Saved ${inr(v)}`)}
    case 'kDel':{const i=S.ledger.findIndex(x=>x.id===k);if(i<0)return;const e2=S.ledger.splice(i,1)[0];const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal+=e2.amt;S.lastDel=e2;C();return this.toast(`Deleted ${e2.note||e2.cat} ${inr(e2.amt)}`,'kUndo')}
    case 'kUndo':if(S.lastDel){const e2=S.lastDel;S.ledger.push(e2);const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal-=e2.amt;S.lastDel=null;C()}return;
    case 'kUndoAdd':{const i=S.ledger.findIndex(x=>x.id===this.lastAdd);if(i<0)return;const e2=S.ledger.splice(i,1)[0];const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal+=e2.amt;return C()}
@@ -1929,7 +1947,7 @@ class OS{
    case 'setFont':S.settings.font=k;return C();
    case 'flipColor':S.settings.flipColor=k;return C();
    case 'export':return this.doExport();
-   case 'importDo':{try{const n=this.importData;if(!n||n.v!==2)throw 0;S=n;S.at=Date.now();u.modal=null;C();this.toast('Backup restored')}catch(_){this.toast('That file is not an Eira backup')}return}
+   case 'importDo':{try{const n=this.importData;if(!n||n.v!==2)throw 0;S=n;fixAccounts();S.at=Date.now();u.modal=null;C();this.toast('Backup restored')}catch(_){this.toast('That file is not an Eira backup')}return}
    case 'modal':u.modal=k;u.confirm=null;if(k==='paste'){u.parsed=null}if(k==='goal')u.gd={...S.goal};if(k==='search'){u.q='';setTimeout(()=>{const i=this.el.querySelector('[data-in="q"]');if(i)i.focus()},30)}return R();
    case 'quickTask':u.modal='taskq';u.taskDay=u.taskDay<T?T:u.taskDay;return R();
    case 'quickExp':u.modal='expq';return R();
@@ -1995,6 +2013,7 @@ class OS{
   else if(f==='hd')u.hd[el.dataset.k]=v;
   else if(f==='tr')u.tr[el.dataset.k]=v.replace(/[^\d]/g,'');
   else if(f==='inc'){u.inc[el.dataset.k]=el.dataset.k==='amt'?v.replace(/[^\d]/g,''):v}
+  else if(f==='ed'&&u.ed){u.ed[el.dataset.k]=el.dataset.k==='amt'?v.replace(/[^\d.]/g,''):v}
   else if(f==='bud'){const wasNull=!u.budDraft;u.budDraft=u.budDraft||{cap:S.settings.cap,...Object.fromEntries(S.cats.map(c=>[c.n,c.b]))};u.budDraft[el.dataset.k]=v.replace(/[^\d]/g,'');if(wasNull)this.el.querySelectorAll('[data-act="budSave"]').forEach(x=>x.disabled=false)}
   else if(f==='gd')u.gd[el.dataset.k]=v;
   else if(f==='q'){u.q=v;const box=this.el.querySelector('[data-sres]');if(box)box.innerHTML=this.searchResults()}
@@ -2024,6 +2043,7 @@ class OS{
   else if(f==='kDate')u.kDate=el.value||today();
   else if(f==='tr'){u.tr[el.dataset.k]=el.value;renderAll()}
   else if(f==='inc')u.inc[el.dataset.k]=el.value;
+  else if(f==='ed'&&u.ed)u.ed[el.dataset.k]=el.value;
   else if(f==='gd')u.gd[el.dataset.k]=el.value;
   else if(f==='log'){u.log[el.dataset.k]=el.value}
   else if(f==='pp'&&u.parsed){u.parsed[el.dataset.k]=el.value}
