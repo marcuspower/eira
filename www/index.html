@@ -274,6 +274,10 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .erow .nt span{font-size:12.5px;color:var(--muted)}
 .erow .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .erow .a.inc{color:var(--olive2)}
+.ecls{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.ecls button{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--card);color:var(--muted);line-height:1.3}
+.ecls button:hover{color:var(--ink)}
+.ecls button.on{color:var(--ink)}.ecls .t-Need.on{background:var(--blue)}.ecls .t-Want.on{background:var(--pink)}.ecls .t-Business.on{background:var(--yellow)}
 .lim{height:12px;border-radius:99px;background:rgba(255,250,243,.7);overflow:hidden;display:flex;margin:16px 0 10px}
 .lim i{display:block;height:100%}
 .chart-wrap{position:relative}
@@ -963,9 +967,11 @@ const RF=()=>(S.reflect=S.reflect||[]);
 const MEM=()=>(S.memory=S.memory||[]);
 const rkind=k=>RKINDS.find(x=>x[0]===k)||RKINDS[1];
 const catOf=n=>S.cats.find(c=>c.n===n)||{n,b:0,t:'Other',g:'Personal',c:'#D8CBB2'};
+const CLS=[['Need','Need'],['Want','Want'],['Business','Business']];
+const clsOf=e=>{if(e.cls)return e.cls;const c=catOf(e.cat);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''};
 function monthTotals(k){
  const by={};S.cats.forEach(c=>by[c.n]=0);let needs=0,wants=0,other=0,biz=0;
- S.ledger.forEach(e=>{if(mKey(e.d)!==k)return;by[e.cat]=(by[e.cat]||0)+e.amt;const c=catOf(e.cat);if(c.g==='Business')biz+=e.amt;else if(c.t==='Need')needs+=e.amt;else if(c.t==='Want')wants+=e.amt;else other+=e.amt});
+ S.ledger.forEach(e=>{if(mKey(e.d)!==k)return;by[e.cat]=(by[e.cat]||0)+e.amt;const t=clsOf(e);if(t==='Business')biz+=e.amt;else if(t==='Need')needs+=e.amt;else if(t==='Want')wants+=e.amt;else other+=e.amt});
  const income=S.money.filter(m=>m.k==='Income'&&mKey(m.d)===k).reduce((a,m)=>a+m.amt,0);
  return {by,needs,wants,other,biz,personal:needs+wants+other,income,total:needs+wants+other+biz};
 }
@@ -1398,10 +1404,11 @@ class OS{
   const st=pc>100?['Over the cap','st-over']:pc>=80?['Close to the cap','st-near']:['On track','st-ok'];
   const cats=S.cats.filter(c=>u.kBiz?c.g==='Business':c.g!=='Business');
   const q=u.kq.trim().toLowerCase();
-  const list=S.ledger.filter(e=>mKey(e.d)===k&&(!q||(e.cat+' '+e.note+' '+e.amt).toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
-  const shown=u.kAll||q?list:list.slice(0,14);
+  const all=S.ledger.filter(e=>mKey(e.d)===k&&(!q||(e.cat+' '+e.note+' '+e.amt).toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
+  const fc=u.kCls||'',cnt=t=>all.filter(e=>clsOf(e)===t).length,list=fc?all.filter(e=>clsOf(e)===(fc==='none'?'':fc)):all;
+  const shown=u.kAll||q||fc?list:list.slice(0,14);
   let lastD='',rows='';shown.forEach(e=>{if(e.d!==lastD){lastD=e.d;rows+=`<div class="daygrp"><span>${rel(e.d)}</span><span class="num">${inr(dayTotal(e.d))}</span></div>`}const c=catOf(e.cat);
-   rows+=`<div class="erow"><span class="dot" style="background:${c.c}"></span><div class="nt"><b>${esc(e.note||e.cat)}</b><span>${esc(e.cat)}${e.acc?' · '+esc(e.acc):''}</span></div><span class="a">${inr(e.amt)}</span><button class="ibtn del" data-act="kDel" data-k="${e.id}" aria-label="Delete">${ic('x',15)}</button></div>`});
+   rows+=`<div class="erow"><span class="dot" style="background:${c.c}"></span><div class="nt"><b>${esc(e.note||e.cat)}</b><span>${esc(e.cat)}${e.acc?' · '+esc(e.acc):''}</span><div class="ecls" role="group" aria-label="Type">${CLS.map(([v,l])=>`<button class="${clsOf(e)===v?'on':''} t-${v}" data-act="kCls" data-k="${e.id}" data-v="${v}" aria-pressed="${clsOf(e)===v}">${l}</button>`).join('')}</div></div><span class="a">${inr(e.amt)}</span><button class="ibtn del" data-act="kDel" data-k="${e.id}" aria-label="Delete">${ic('x',15)}</button></div>`});
   return `<div class="g g21" style="align-items:start">
    <div class="g">
     <div class="card c-pink">
@@ -1424,8 +1431,9 @@ class OS{
     </form>
    </div>
    <div class="card c-white"><div class="ch" style="margin-bottom:4px"><h3>Entries</h3><input class="inp" style="max-width:200px;padding:8px 12px;font-size:14px" placeholder="Search" value="${esc(u.kq)}" data-in="kq" aria-label="Search entries"></div>
-    ${rows||`<div class="empty" style="margin-top:12px">${q?'Nothing matches that search.':`No expenses in ${mLabel(k)} yet.`}</div>`}
-    ${!q&&list.length>14&&!u.kAll?`<button class="pill soft sm" style="margin-top:14px;width:100%" data-act="kAll">Show all ${list.length} entries</button>`:''}
+    <div class="chips" style="margin:8px 0 4px">${[['','All',all.length],['Need','Needs',cnt('Need')],['Want','Wants',cnt('Want')],['Business','Business',cnt('Business')],['none','Not sorted',cnt('')]].filter(x=>x[0]===''||x[2]||fc===x[0]).map(([v,l,n])=>`<button class="chip ${fc===v?'on':''}" data-act="kClsF" data-k="${v}">${l} <span class="num" style="opacity:.6">${n}</span></button>`).join('')}</div>
+    ${rows||`<div class="empty" style="margin-top:12px">${q?'Nothing matches that search.':fc?'Nothing here.':`No expenses in ${mLabel(k)} yet.`}</div>`}
+    ${!q&&!fc&&list.length>14&&!u.kAll?`<button class="pill soft sm" style="margin-top:14px;width:100%" data-act="kAll">Show all ${list.length} entries</button>`:''}
    </div>
   </div>`;
  }
@@ -1895,6 +1903,8 @@ class OS{
    case 'kBiz':u.kBiz=k==='1';u.kCat=S.cats.find(c=>u.kBiz?c.g==='Business':c.g!=='Business').n;return R();
    case 'kCat':u.kCat=k;return R();
    case 'kAll':u.kAll=true;return R();
+   case 'kCls':{const e=S.ledger.find(x=>x.id===k);if(!e)return;const v=b.dataset.v,def=(()=>{const c=catOf(e.cat);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''})();if(v===def)delete e.cls;else e.cls=v;return C()}
+   case 'kClsF':u.kCls=k;return R();
    case 'kDel':{const i=S.ledger.findIndex(x=>x.id===k);if(i<0)return;const e2=S.ledger.splice(i,1)[0];const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal+=e2.amt;S.lastDel=e2;C();return this.toast(`Deleted ${e2.note||e2.cat} ${inr(e2.amt)}`,'kUndo')}
    case 'kUndo':if(S.lastDel){const e2=S.lastDel;S.ledger.push(e2);const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal-=e2.amt;S.lastDel=null;C()}return;
    case 'kUndoAdd':{const i=S.ledger.findIndex(x=>x.id===this.lastAdd);if(i<0)return;const e2=S.ledger.splice(i,1)[0];const ac=S.accounts.find(x=>x.n===e2.acc);if(ac)ac.bal+=e2.amt;return C()}
