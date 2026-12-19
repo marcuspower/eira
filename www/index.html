@@ -769,7 +769,7 @@ h1{letter-spacing:-.03em}
  .app:not(.home) .main:not(:has(.dash)){padding:22px 26px 18px 30px}
  .wrap{max-width:1400px;gap:16px}
  .ph h1{font-size:34px}
- [data-pulsewrap] svg{max-height:280px;display:block;margin:0 auto}
+ [data-pulsewrap] svg{display:block}
 }
 /* PC focus timer: keep mode buttons, timer and dock from overlapping on any window size */
 @container os (min-width:761px){
@@ -1223,6 +1223,7 @@ class OS{
   if(m2&&this.ui.page==='ai'&&AI.scroll){m2.scrollTop=m2.scrollHeight;AI.scroll=false}
   const c2=this.el.querySelector('.ci-scroll');if(c2)c2.scrollTop=cst;
   const md2=this.el.querySelector('.modal');if(md2)md2.scrollTop=mst;
+  this.el.querySelectorAll('[data-pulsewrap]').forEach(w=>{const n=this.pulseChart();if(w.innerHTML!==n)w.innerHTML=n});
   this.fitPage();
   if(window.EiraSchedule){if(this.ui.page==='schedule')EiraSchedule.mount(this);else EiraSchedule.close()}
   if(f){const el=this.el.querySelector(`[data-in="${f}"]`);if(el){el.focus();if(el.setSelectionRange&&el.type!=='date'&&el.type!=='time'&&el.type!=='range')try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}}
@@ -1520,7 +1521,7 @@ class OS{
   </div>`;
  }
  pulseChart(){
-  const W=600,H=230,l=46,r=16,t=26,bt=30,months=[...Array(6)].map((_,i)=>addMonths(this.ui.month,i-5)),M=months.map(monthTotals);
+  const wr=this.el&&this.el.querySelector('[data-pulsewrap]'),cw=wr&&wr.clientWidth||600,W=Math.max(260,Math.round(cw)),H=W>=900?300:W>=600?250:220,l=46,r=16,t=26,bt=30,months=[...Array(6)].map((_,i)=>addMonths(this.ui.month,i-5)),M=months.map(monthTotals);
   const p=M.map(x=>x.personal),b=M.map(x=>x.biz),max=Math.max(25000,...p,...b)*1.1,sel=this.ui.pulseI,cap=S.settings.cap;
   const x=i=>l+i*(W-l-r)/5,y=v=>t+(1-v/max)*(H-t-bt);let g='';
   const step=max>40000?10000:5000;for(let v=0;v<=max;v+=step)g+=`<line x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}" stroke="#DCD1BE" stroke-dasharray="${v?'3 5':''}"/><text x="${l-8}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#7A7164">${v?v/1000+'k':'0'}</text>`;
@@ -2186,6 +2187,7 @@ function vbars(labels,vals,hi,color,fmt,h=150){
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)instances.forEach(I=>{if(I.ui.big){I.ui.big=false;I.render()}})});
 addEventListener('resize',()=>{clearTimeout(window.__fitT);window.__fitT=setTimeout(()=>instances.forEach(I=>I.fitPage&&I.fitPage()),120)});
 function renderAll(){instances.forEach(i=>i.render())}
+let PULSE_RT;window.addEventListener('resize',()=>{clearTimeout(PULSE_RT);PULSE_RT=setTimeout(()=>instances.forEach(i=>i.el.querySelectorAll('[data-pulsewrap]').forEach(w=>w.innerHTML=i.pulseChart())),150)});
 let lastDay=today();
 function stepTimer(){
  let rr=false,msg='';
