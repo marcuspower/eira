@@ -46,6 +46,30 @@ window.EiraNative = {
     if (!native) return;
     try { await LocalNotifications.cancel({ notifications: [{ id: CHECKIN_ID }] }); } catch (e) { /* nothing scheduled */ }
   },
+  // Schedule reminders: replaces every pending block reminder (ids 100000-199999) with `list`.
+  // list: [{ id, title, body, at }] where `at` is a time in ms.
+  async syncBlocks(list) {
+    if (!native) return false;
+    try {
+      let p = await LocalNotifications.checkPermissions();
+      if (p.display !== 'granted' && list.length) p = await LocalNotifications.requestPermissions();
+      const pend = await LocalNotifications.getPending();
+      const old = (pend.notifications || []).filter((n) => n.id >= 100000 && n.id < 200000).map((n) => ({ id: n.id }));
+      if (old.length) await LocalNotifications.cancel({ notifications: old });
+      if (p.display !== 'granted' || !list.length) return false;
+      await LocalNotifications.schedule({
+        notifications: list.slice(0, 60).map((n) => ({
+          id: n.id, title: n.title, body: n.body,
+          schedule: { at: new Date(n.at), allowWhileIdle: true },
+          extra: { eira: 'block' },
+        })),
+      });
+      return true;
+    } catch (e) {
+      console.warn('Block reminders not scheduled', e);
+      return false;
+    }
+  },
   onBack(fn) { if (native) App.addListener('backButton', fn); },
   onResume(fn) { if (native) App.addListener('resume', fn); },
   exit() { if (native) App.minimizeApp(); },

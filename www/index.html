@@ -69,6 +69,28 @@ body>.os{flex:1;min-height:0}
 .syncdot.ok i{background:#A9D07A}.syncdot.ok{color:#BFD99A}
 .main{overflow-y:auto;overflow-x:hidden;padding:4px 10px 40px 28px;display:flex;flex-direction:column;min-width:0;position:relative;scrollbar-width:thin}
 .wrap{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.wrap.full{max-width:none}
+/* habits review + graph */
+.hrev{display:flex;align-items:center;gap:12px;background:var(--yellow);border-radius:18px;padding:12px 16px;font-size:14px}.hrev p{flex:1;margin:0}
+.hg-card{display:flex;flex-direction:column;gap:16px}
+.hg-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hg-seg{display:flex;background:var(--cream);border-radius:999px;padding:3px}.hg-seg button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--muted)}.hg-seg button.on{background:var(--ink);color:var(--white)}
+.hg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.hg-kpis div{background:var(--cream);border-radius:16px;padding:12px 14px}.hg-kpis b{display:block;font-family:var(--fd);font-size:26px;font-weight:600;letter-spacing:-.02em}.hg-kpis span{font-size:12px;color:var(--muted);font-weight:600}
+.hg-plot{position:relative;height:170px;display:flex;align-items:flex-end;gap:var(--g,4px);padding:0 2px;border-bottom:1.5px solid var(--line)}
+.hg-plot::before,.hg-plot::after{content:'';position:absolute;left:0;right:0;border-top:1px dashed var(--line);pointer-events:none}.hg-plot::before{top:0}.hg-plot::after{top:50%}
+.hg-plot button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;border-radius:6px 6px 0 0;position:relative}
+.hg-plot button i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:var(--olive);transform-origin:bottom;animation:hgrow .6s var(--ease) both;animation-delay:calc(var(--k)*12ms);min-height:3px}
+.hg-plot button.full i{background:var(--olive2)}.hg-plot button.zero i{background:var(--card2)}
+.hg-plot button.sel i{background:var(--pink2)}.hg-plot button:hover i{filter:brightness(.92)}
+.hg-plot button.today::after{content:'';position:absolute;left:50%;bottom:-8px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--ink)}
+@keyframes hgrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.hg-axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:-6px}
+.hg-y{position:absolute;right:100%;margin-right:6px;font-size:10.5px;color:var(--muted);transform:translateY(-50%)}
+.hg-list{display:flex;flex-direction:column;gap:10px}.hg-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 74px;align-items:center;gap:12px;font-size:13.5px}.hg-row b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.hg-bar{height:10px;border-radius:99px;background:var(--cream);overflow:hidden}.hg-bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:hgx .7s var(--ease) both}
+@keyframes hgx{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.hg-row small{text-align:right;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+@container os (max-width:760px){.hg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hg-row{grid-template-columns:minmax(0,110px) minmax(0,1fr) 62px}}
 .topbar{display:flex;align-items:center;gap:10px;padding:6px 0 14px;flex:none;width:100%;max-width:1040px;margin:0 auto}
 .home .topbar{max-width:none}
 .mtitle{display:none}
@@ -1262,7 +1284,7 @@ class OS{
   const tabs=[['home','Today','home'],['tasks','Tasks','todo'],null,['ai','Eira','spark'],['more','More','grid']];
   const tabbar=`<nav class="tabbar" aria-label="Tabs">${tabs.map(t=>t?`<button class="${(t[0]===pg||(t[0]==='more'&&!['home','tasks','ai'].includes(pg)))?'on':''}" data-act="${t[0]==='more'?'modal':'go'}" data-k="${t[0]}">${ic(t[2],22)}${t[1]}</button>`:`<button class="fab" data-act="modal" data-k="quick" aria-label="Add">${ic('plus',26)}</button>`).join('')}</nav>`;
   if(u.big&&!(pg==='home'&&u.mode==='focus'))u.big=false;
-  return `<div class="app ${SIDE_MINI?'side-mini':''} ${pg==='home'?'home':''} ${u.big?'big':''}">${side}<main class="main">${top}${UPD?`<div class="carry" style="background:var(--blue);color:var(--ink);margin:0 auto 14px;width:100%;max-width:1040px"><p><b>Eira ${esc(UPD.version)} is ready.</b> Download it, then tap the file to install. Your data stays.</p><button class="pill sm" data-act="getUpdate">${ic('download',14)} Download</button></div>`:''}${pg==='home'&&S.example?`<div class="carry" style="background:var(--yellow);color:var(--ink);margin:0 auto 14px;width:100%"><p><b>This is sample data</b> so you can see how Eira looks. Clear it to start with your own.</p><button class="pill sm" data-act="freshDo">Start fresh</button></div>`:''}${pg==='home'?this.p_home():`<div class="wrap ${pg==='ai'?'chat':''} ${this.jumpTop?'enter':''}">${this['p_'+pg]()}</div>`}</main>${tabbar}
+  return `<div class="app ${SIDE_MINI?'side-mini':''} ${pg==='home'?'home':''} ${u.big?'big':''}">${side}<main class="main">${top}${UPD?`<div class="carry" style="background:var(--blue);color:var(--ink);margin:0 auto 14px;width:100%;max-width:1040px"><p><b>Eira ${esc(UPD.version)} is ready.</b> Download it, then tap the file to install. Your data stays.</p><button class="pill sm" data-act="getUpdate">${ic('download',14)} Download</button></div>`:''}${pg==='home'&&S.example?`<div class="carry" style="background:var(--yellow);color:var(--ink);margin:0 auto 14px;width:100%"><p><b>This is sample data</b> so you can see how Eira looks. Clear it to start with your own.</p><button class="pill sm" data-act="freshDo">Start fresh</button></div>`:''}${pg==='home'?this.p_home():`<div class="wrap ${pg==='ai'?'chat':''} ${pg==='schedule'?'full':''} ${this.jumpTop?'enter':''}">${this['p_'+pg]()}</div>`}</main>${tabbar}
    ${pg==='home'&&u.mode==='ambient'?this.ambient():''}
    ${u.modal?this.modal():(this.shown=null,'')}
    ${CI.open?this.checkin():''}
@@ -1368,17 +1390,31 @@ class OS{
 
  /* ---------- HABITS ---------- */
  p_habits(){
-  const T=today(),H=S.habits,done=H.filter(h=>hDone(h,T)).length;
+  const T=today(),H=S.habits,u=this.ui,D=u.hDay&&u.hDay<=T?u.hDay:T,done=H.filter(h=>hDone(h,D)).length;
   const col={blue:'var(--blue)',olive:'var(--olive)',yellow:'var(--yellow)',pink:'var(--pink)'};
-  return `${this.head('Habits',H.length?`${done} of ${H.length} done today`:'Build small daily wins.',`<button class="pill" data-act="modal" data-k="habit">${ic('plus',16)} New habit</button>`)}
+  return `${this.head('Habits',H.length?`${done} of ${H.length} done ${D===T?'today':'on '+dayLabel(D)}`:'Build small daily wins.',`${H.length?this.dateNav('hDay',D,T):''}<button class="pill" data-act="modal" data-k="habit">${ic('plus',16)} New habit</button>`)}
+  ${D!==T?`<div class="hrev">${ic('clock',18)}<p><b>Reviewing ${dayLabel(D)}.</b> Ticks here are saved for that day.</p><button class="pill sm" data-act="hToday">Back to today</button></div>`:''}
   ${H.length?`<div class="bar" style="height:10px"><i style="width:${done/H.length*100}%;background:var(--olive2)"></i></div>`:''}
-  ${H.length?`<div class="list">${H.map(h=>{const s=hStats(h),dn=hDone(h,T),v=hVal(h,T);return `<div class="hrow">
+  ${H.length?`<div class="list">${H.map(h=>{const s=hStats(h),dn=hDone(h,D),v=hVal(h,D),pre=D<h.since;return `<div class="hrow" style="${pre?'opacity:.5':''}">
     <span class="hicon" style="background:${col[h.color]}">${ic(h.icon,20)}</span>
     <button class="hname" data-act="habitView" data-k="${h.id}"><b>${esc(h.n)}</b><span>${ic('flame',13)} ${s.cur}-day streak · ${s.pct}% this month</span></button>
-    ${h.type==='binary'?`<button class="bigtoggle ${dn?'on':''}" data-act="habToggle" data-k="${h.id}" aria-label="Mark ${esc(h.n)} done">${ic('check',20)}</button>`
-     :`<div class="counter"><button data-act="habCount" data-k="${h.id}" data-d="-1" aria-label="Less">${ic('minus',16)}</button><span>${v}/${h.target}<small class="muted hide-m" style="font-weight:500"> ${esc(h.unit)}</small></span><button class="p" data-act="habCount" data-k="${h.id}" data-d="1" aria-label="More">${ic('plus',16)}</button></div>`}
-   </div>`}).join('')}</div>`:`<div class="empty">No habits yet. Tap “New habit” and pick a template to start in seconds.</div>`}`;
+    ${h.type==='binary'?`<button class="bigtoggle ${dn?'on':''}" data-act="habToggle" data-k="${h.id}" data-day="${D}" aria-label="Mark ${esc(h.n)} done">${ic('check',20)}</button>`
+     :`<div class="counter"><button data-act="habCount" data-k="${h.id}" data-day="${D}" data-d="-1" aria-label="Less">${ic('minus',16)}</button><span>${v}/${h.target}<small class="muted hide-m" style="font-weight:500"> ${esc(h.unit)}</small></span><button class="p" data-act="habCount" data-k="${h.id}" data-day="${D}" data-d="1" aria-label="More">${ic('plus',16)}</button></div>`}
+   </div>`}).join('')}</div>${this.habitGraph(D)}`:`<div class="empty">No habits yet. Tap “New habit” and pick a template to start in seconds.</div>`}`;
  }
+ habitGraph(D){
+  const H=S.habits,T=today(),u=this.ui,N=+(u.hRange||30),days=Array.from({length:N},(_,i)=>addDays(T,i-N+1));
+  const day=d=>{const act=H.filter(h=>d>=h.since);const ok=act.filter(h=>hDone(h,d)).length;return {n:act.length,ok,p:act.length?ok/act.length:0}};
+  const R=days.map(d=>({d,...day(d)})),live=R.filter(r=>r.n),avg=live.length?Math.round(live.reduce((a,r)=>a+r.p,0)/live.length*100):0,perfect=live.filter(r=>r.p===1).length;
+  let run=0,bestRun=0;live.forEach(r=>{run=r.p===1?run+1:0;bestRun=Math.max(bestRun,run)});
+  const lbl=d=>{const x=parse(d);return `${x.getDate()} ${MON[x.getMonth()]}`};
+  const col={blue:'var(--blue2)',olive:'var(--olive2)',yellow:'var(--yellow2)',pink:'var(--pink2)'};
+  return `<div class="card c-white hg-card"><div class="hg-top"><div><h3>Progress</h3><p class="muted" style="font-size:13px;margin-top:2px">Share of your habits done each day. Tap a bar to review that day.</p></div>
+   <div class="hg-seg">${[7,30,90].map(n=>`<button class="${n===N?'on':''}" data-act="hRange" data-k="${n}">${n}D</button>`).join('')}</div></div>
+   <div class="hg-kpis"><div><b>${avg}%</b><span>Average done</span></div><div><b>${perfect}</b><span>Perfect days</span></div><div><b>${bestRun}d</b><span>Best all-done run</span></div><div><b>${live.reduce((a,r)=>a+r.ok,0)}</b><span>Ticks in ${N} days</span></div></div>
+   <div style="padding-left:30px"><div class="hg-plot" style="--g:${N>60?'2px':N>20?'4px':'10px'}"><span class="hg-y" style="top:0">100%</span><span class="hg-y" style="top:50%">50%</span>${R.map((r,k)=>`<button class="${r.p===1?'full':''} ${!r.ok?'zero':''} ${r.d===D?'sel':''} ${r.d===T?'today':''}" style="--k:${k}" data-act="hPick" data-k="${r.d}" title="${dayLabel(r.d)}: ${r.ok}/${r.n} done" aria-label="${dayLabel(r.d)}: ${r.ok} of ${r.n} done"><i style="height:${Math.max(2,r.p*100)}%"></i></button>`).join('')}</div>
+   <div class="hg-axis" style="margin-top:8px"><span>${lbl(days[0])}</span><span>${lbl(days[Math.floor(N/2)])}</span><span>Today</span></div></div>
+   <div class="hg-list">${H.map(h=>{const ds=days.filter(d=>d>=h.since),ok=ds.filter(d=>hDone(h,d)).length,p=ds.length?Math.round(ok/ds.length*100):0;return `<div class="hg-row"><b>${esc(h.n)}</b><div class="hg-bar"><i style="width:${p}%;background:${col[h.color]||'var(--olive2)'}"></i></div><small>${ok}/${ds.length} · ${p}%</small></div>`}).join('')}</div></div>`}
  heatmap(h){const lvl=['var(--card2)','#D6DEB0','#B3C07F','#6F8139'],T=today();let out='';const end=parse(T),start=new Date(end);start.setDate(end.getDate()-end.getDay()-7*19);
   for(let w=0;w<20;w++)for(let d=0;d<7;d++){const x=new Date(start);x.setDate(start.getDate()+w*7+d);const k=iso(x);if(k>T){out+='<i style="background:transparent"></i>';continue}
    const v=h.type==='binary'?(h.log[k]?3:0):Math.min(3,Math.ceil(hVal(h,k)/h.target*3));out+=`<i style="background:${lvl[v]}" title="${dayLabel(k)}"></i>`}
@@ -1942,8 +1978,12 @@ class OS{
    case 'ntEst':u.nt.est=+b.dataset.m;return R();
    case 'carry':{const y=addDays(T,-1),left=(S.tasks[y]||[]).filter(x=>!x.done);S.tasks[y]=(S.tasks[y]||[]).filter(x=>x.done);left.forEach(x=>{x.carried=true;(S.tasks[T]=S.tasks[T]||[]).push(x)});S.carryDone[T]=true;C();return this.toast(`${left.length} moved to today`)}
    case 'carryNo':S.carryDone[T]=true;return C();
-   case 'habToggle':{const h=S.habits.find(x=>x.id===k);if(h.log[T])delete h.log[T];else h.log[T]=1;return C()}
-   case 'habCount':{const h=S.habits.find(x=>x.id===k);const v=Math.max(0,hVal(h,T)+ +b.dataset.d);if(v)h.log[T]=v;else delete h.log[T];return C()}
+   case 'habToggle':{const h=S.habits.find(x=>x.id===k),D=b.dataset.day&&b.dataset.day<=T?b.dataset.day:T;if(h.log[D])delete h.log[D];else h.log[D]=1;return C()}
+   case 'habCount':{const h=S.habits.find(x=>x.id===k),D=b.dataset.day&&b.dataset.day<=T?b.dataset.day:T;const v=Math.max(0,hVal(h,D)+ +b.dataset.d);if(v)h.log[D]=v;else delete h.log[D];return C()}
+   case 'hDay':{const n=addDays(u.hDay&&u.hDay<=T?u.hDay:T,+b.dataset.d);if(n<=T)u.hDay=n;return R()}
+   case 'hToday':u.hDay=T;return R();
+   case 'hPick':u.hDay=k;return R();
+   case 'hRange':u.hRange=+k;return R();
    case 'habSet':{const h=S.habits.find(x=>x.id===k),d=b.dataset.d;if(hDone(h,d))delete h.log[d];else h.log[d]=h.type==='binary'?1:h.target;return C()}
    case 'habitView':u.habitSel=k;u.modal='habitView';u.confirm=null;return R();
    case 'habDel':S.habits=S.habits.filter(h=>h.id!==u.habitSel);u.modal=null;u.confirm=null;C();return this.toast('Habit deleted');
