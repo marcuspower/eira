@@ -1301,7 +1301,6 @@ class OS{
    ${S.settings.showClock?`<div data-clock style="--cs:${S.settings.size/100}">${clockHTML()}</div>`:''}
    <div class="cv-date">${dayLabel(T).replace(',','')}</div>
    <h1 class="greet">${greet}</h1>
-   <button class="quote-l" data-act="nextQuote" title="Next quote">${esc(QUOTES[u.qi%QUOTES.length])}</button>
    ${nextT?`<div class="next"><span class="t">Next: <b>${esc(nextT.t)}</b> · ${nextT.est} min</span><button class="pill sm" data-act="focusTask" data-id="${nextT.id}">${ic('play',12)} Start focus</button></div>`:`<div class="next"><span class="t">All clear for today.</span><button class="pill sm" data-act="go" data-k="tasks">Plan something</button></div>`}`
    :timerHTML();
   let panel='';
@@ -1667,9 +1666,9 @@ class OS{
      <div class="d-list">${L.length?L.slice(0,9).map(t=>`<div class="mini ${t.done?'done':''}"><button class="chk sm ${t.done?'on':''}" data-act="toggleTask" data-id="${t.id}" aria-label="Done">${ic('check',11)}</button><span class="t">${esc(t.t)}</span><span class="tag">${esc(t.tag||'')}</span><span class="mn">${t.est}m</span></div>`).join(''):`<p class="muted" style="font-size:14px">No tasks yet.</p>`}</div></div>
     <div class="d-card d-next">${nextT?`<div class="d-ch"><h4>Up next</h4><span class="tag">${nextT.est} min</span></div>
      <div class="nt">${esc(nextT.t)}</div>
-     ${(nextT.subs||[]).length?`<div class="subs">${nextT.subs.slice(0,4).map(x=>`<span class="${x.done?'on':''}">${ic('check',11)} ${esc(x.t)}</span>`).join('')}</div>`:`<p class="d-quote">${esc(QUOTES[this.ui.qi%QUOTES.length])}</p>`}
+     ${(nextT.subs||[]).length?`<div class="subs">${nextT.subs.slice(0,4).map(x=>`<span class="${x.done?'on':''}">${ic('check',11)} ${esc(x.t)}</span>`).join('')}</div>`:''}
      <button class="pill" style="align-self:flex-start;margin-top:auto" data-act="focusTask" data-id="${nextT.id}">${ic('play',13)} Start focus</button>`
-     :`<div class="d-ch"><h4>Up next</h4></div><div class="nt">All clear for today.</div><p class="d-quote">${esc(QUOTES[this.ui.qi%QUOTES.length])}</p><button class="pill" style="align-self:flex-start;margin-top:auto" data-act="go" data-k="tasks">Plan something</button>`}</div>
+     :`<div class="d-ch"><h4>Up next</h4></div><div class="nt">All clear for today.</div><button class="pill" style="align-self:flex-start;margin-top:auto" data-act="go" data-k="tasks">Plan something</button>`}</div>
    </div>
   </div>
   <aside class="d-side">
