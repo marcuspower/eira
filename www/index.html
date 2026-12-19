@@ -1141,7 +1141,6 @@ function aiContext(){
  const tl=d=>(S.tasks[d]||[]).map(t=>`${t.done?'[x]':'[ ]'} ${t.t} (${t.est}m${t.pri==='top'?', top 3':''})`).join('; ')||'none';
  const lastJ=Object.keys(S.journals).sort().reverse().slice(0,2).map(d=>`${d}: ${S.journals[d].text.slice(0,350)}`).join(' | ');
  return `Now: ${dayLabel(T)} ${fmtTime(new Date())}. User name: ${S.profile.name||'unknown'}. Currency INR.
-Goal: ${S.goal.name} in ${G.d} days.
 Tasks today: ${tl(T)}. Open work left: ${hmin(E.left)}, finish ETA ${fmtTime(E.fin)}.
 Tasks tomorrow: ${tl(addDays(T,1))}. Unfinished yesterday: ${(S.tasks[addDays(T,-1)]||[]).filter(t=>!t.done).map(t=>t.t).join('; ')||'none'}.
 Habits today: ${S.habits.map(h=>{const s=hStats(h);return `${h.n} ${h.type==='binary'?(hDone(h,T)?'done':'not done'):hVal(h,T)+'/'+h.target+' '+h.unit} (streak ${s.cur}d, 30-day ${s.pct}%)`}).join('; ')||'none'}.
@@ -1303,8 +1302,7 @@ class OS{
    <div class="cv-date">${dayLabel(T).replace(',','')}</div>
    <h1 class="greet">${greet}</h1>
    <button class="quote-l" data-act="nextQuote" title="Next quote">${esc(QUOTES[u.qi%QUOTES.length])}</button>
-   ${nextT?`<div class="next"><span class="t">Next: <b>${esc(nextT.t)}</b> · ${nextT.est} min</span><button class="pill sm" data-act="focusTask" data-id="${nextT.id}">${ic('play',12)} Start focus</button></div>`:`<div class="next"><span class="t">All clear for today.</span><button class="pill sm" data-act="go" data-k="tasks">Plan something</button></div>`}
-   <span class="goalchip">${ic('target',16)} ${esc(S.goal.name)} in <b data-goal>${G.d}d ${pad(G.h)}h ${pad(G.m)}m</b></span>`
+   ${nextT?`<div class="next"><span class="t">Next: <b>${esc(nextT.t)}</b> · ${nextT.est} min</span><button class="pill sm" data-act="focusTask" data-id="${nextT.id}">${ic('play',12)} Start focus</button></div>`:`<div class="next"><span class="t">All clear for today.</span><button class="pill sm" data-act="go" data-k="tasks">Plan something</button></div>`}`
    :timerHTML();
   let panel='';
   if(u.panel==='tasks')panel=`<div class="row" style="justify-content:space-between"><h4>Today</h4><span class="muted" style="font-size:13px;font-weight:600">Done by <b data-eta style="color:var(--ink)">${fmtTime(E.fin)}</b></span></div>
@@ -1363,8 +1361,6 @@ class OS{
   <div class="strip">
    <div class="stat"><div class="v" ${d===T?'data-eta':''}>${fmtTime(new Date(Date.now()+left*6e4))}</div><div class="l">${d===T?'finish time if you keep going':'finish time if you start now'}</div></div>
    <span class="sep"></span><div class="stat"><div class="v">${hmin(left)}</div><div class="l">of work left</div></div>
-   <span class="sep"></span><div class="stat"><div class="v"><span data-gd="d">${G.d}</span> days</div><div class="l">until ${esc(S.goal.name)}</div></div>
-   <button class="rbtn sm" style="margin-left:auto;background:rgba(255,250,243,.7);color:var(--ink)" data-act="modal" data-k="goal" aria-label="Edit goal" title="Edit goal">${ic('edit',15)}</button>
   </div>
   <form class="addbar" data-form="addTask"><input placeholder="Add a task for ${rel(d).toLowerCase()==='today'?'today':rel(d)} and press Enter" value="${esc(u.nt.t)}" data-in="nt" data-k="t" aria-label="New task">
    <select data-ch="nt" data-k="est" aria-label="Time needed">${[10,15,30,45,60,90,120].map(m=>`<option value="${m}" ${+u.nt.est===m?'selected':''}>${m<60?m+' min':m/60+' h'}</option>`).join('')}</select>
@@ -1707,7 +1703,6 @@ class OS{
    <div class="g">
     <div class="card"><h3 style="margin-bottom:8px">You</h3>
      <div class="opt"><span>Your name<small>Used in the greeting</small></span><input class="inp" style="max-width:180px" value="${esc(S.profile.name)}" placeholder="Name" data-ch="name" aria-label="Your name"></div>
-     <div class="opt"><span>Goal<small>${esc(S.goal.name)} · ${dayLabel(S.goal.date)}</small></span><button class="pill soft sm" data-act="modal" data-k="goal">Edit</button></div>
      <div class="opt"><span>Monthly personal cap</span><button class="pill soft sm" data-act="go" data-k="money" data-tab="budgets">${inr(c.cap)}</button></div>
     </div>
     <div class="card"><div class="ch" style="margin-bottom:8px"><h3>Sync</h3><span class="syncdot" style="padding:0;color:var(--muted)"><i></i><span data-sync>${SYNC_TXT[SYNC.state]}</span></span></div>
