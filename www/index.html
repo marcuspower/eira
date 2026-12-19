@@ -785,6 +785,7 @@ h1{letter-spacing:-.03em}
 <script src="build-info.js"></script>
 <script src="vendor/eira-native.js"></script>
 <script src="onboarding.js"></script>
+<script src="schedule.js"></script>
 <script>
 /* ======================= icons ======================= */
 const P=d=>`<path d="${d}"/>`;
@@ -1180,7 +1181,7 @@ function openCheckin(forced){if(CI.open)return;CI.open=true;CI.forced=!!forced;C
 
 /* ======================= the app ======================= */
 let SIDE_MINI=false;
-const PAGES=[{k:'home',l:'Today',i:'home'},{k:'focus',l:'Focus',i:'timer'},{k:'tasks',l:'Tasks',i:'todo'},{k:'habits',l:'Habits',i:'flame'},{k:'journal',l:'Journal',i:'book'},{k:'money',l:'Money',i:'wallet'},{k:'ai',l:'Ask Eira',i:'spark'},{k:'settings',l:'Settings',i:'gear'}];
+const PAGES=[{k:'home',l:'Today',i:'home'},{k:'focus',l:'Focus',i:'timer'},{k:'tasks',l:'Tasks',i:'todo'},{k:'schedule',l:'Schedule',i:'clock'},{k:'habits',l:'Habits',i:'flame'},{k:'journal',l:'Journal',i:'book'},{k:'money',l:'Money',i:'wallet'},{k:'ai',l:'Ask Eira',i:'spark'},{k:'settings',l:'Settings',i:'gear'}];
 const instances=[];
 class OS{
  constructor(el){
@@ -1202,6 +1203,7 @@ class OS{
   const c2=this.el.querySelector('.ci-scroll');if(c2)c2.scrollTop=cst;
   const md2=this.el.querySelector('.modal');if(md2)md2.scrollTop=mst;
   this.fitPage();
+  if(window.EiraSchedule){if(this.ui.page==='schedule')EiraSchedule.mount(this);else EiraSchedule.close()}
   if(f){const el=this.el.querySelector(`[data-in="${f}"]`);if(el){el.focus();if(el.setSelectionRange&&el.type!=='date'&&el.type!=='time'&&el.type!=='range')try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}}
   paintSync();
  }
@@ -1209,7 +1211,7 @@ class OS{
  fitPage(){
   const m=this.el.querySelector('.main'),w=m&&m.querySelector(':scope>.wrap');if(!w)return;
   w.style.zoom='';w.style.maxWidth='';
-  if(this.el.clientWidth<961||this.ui.page==='ai')return;
+  if(this.el.clientWidth<961||this.ui.page==='ai'||this.ui.page==='schedule')return;
   const cs=getComputedStyle(m),other=[...m.children].filter(c=>c!==w&&c.offsetHeight).reduce((x,c)=>x+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0),0);
   const avail=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-other,need=w.scrollHeight;
   if(need<=avail+1)return;
@@ -1328,6 +1330,7 @@ class OS{
  }
 
  /* ---------- TASKS ---------- */
+ p_schedule(){return '<div data-sched style="width:100%"></div>'}
  p_tasks(){
   const u=this.ui,d=u.taskDay,T=today(),list=S.tasks[d]||[],G=goalLeft();
   const y=addDays(T,-1),yLeft=(S.tasks[y]||[]).filter(t=>!t.done);
@@ -1727,7 +1730,7 @@ class OS{
     <button class="c-white" style="background:var(--white)" data-act="modal" data-k="log">${ic('timer',24)}Log focus time</button>
     <button class="c-white" style="background:var(--white)" data-act="modal" data-k="habit">${ic('flame',24)}New habit</button></div>`;
   if(k==='memory')inner=head('What Eira remembers')+(MEM().length?`<div class="list">${MEM().map(m=>`<div class="rf"><div class="bd"><span class="tm">${dayLabel(m.d)}</span><p style="margin-top:2px">${esc(m.t)}</p></div><button class="ibtn del" data-act="memDel" data-id="${m.id}" aria-label="Forget">${ic('trash',16)}</button></div>`).join('')}</div>`:'<div class="empty">Nothing saved yet.</div>')+'<p class="muted" style="font-size:12.5px;line-height:1.5">Eira uses these in every answer. Say “remember that …” in the chat to add more.</p>';
-  if(k==='more')inner=head('Eira')+`<div class="sheet-grid">${PAGES.filter(p=>!['home','tasks','ai'].includes(p.k)).map((p,i)=>`<button class="c-${['pink','yellow','blue','olive','white'][i]}" style="${i===4?'background:var(--white)':''}" data-act="go" data-k="${p.k}">${ic(p.i,22)}${p.l}</button>`).join('')}</div><div class="syncdot" style="padding:0"><i></i><span data-sync>Saved on this device</span></div>`;
+  if(k==='more')inner=head('Eira')+`<div class="sheet-grid">${PAGES.filter(p=>!['home','tasks','ai'].includes(p.k)).map((p,i)=>`<button class="c-${['pink','yellow','blue','olive','white','pink'][i]}" style="${i===4?'background:var(--white)':''}" data-act="go" data-k="${p.k}">${ic(p.i,22)}${p.l}</button>`).join('')}</div><div class="syncdot" style="padding:0"><i></i><span data-sync>Saved on this device</span></div>`;
   if(k==='search'){inner=head('Search')+`<input class="inp" placeholder="Tasks, habits, expenses, journal…" value="${esc(u.q)}" data-in="q" aria-label="Search"><div class="sres" data-sres>${this.searchResults()}</div>`}
   if(k==='taskq'){const n=u.nt;inner=head('New task')+`<form class="g" style="gap:12px" data-form="addTaskQ"><input class="inp" placeholder="What needs doing?" value="${esc(n.t)}" data-in="nt" data-k="t" aria-label="Task">
     <div class="seg wh">${[[today(),'Today'],[addDays(today(),1),'Tomorrow']].map(([d,l])=>`<button type="button" class="${u.taskDay===d?'on':''}" data-act="taskSet" data-d="${d}" data-stay="1">${l}</button>`).join('')}</div>
