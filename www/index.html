@@ -70,6 +70,12 @@ body>.os{flex:1;min-height:0}
 .main{overflow-y:auto;overflow-x:hidden;padding:4px 10px 40px 28px;display:flex;flex-direction:column;min-width:0;position:relative;scrollbar-width:thin}
 .wrap{width:100%;max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
 .wrap.full{max-width:none}
+.fb-stack{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--cream);gap:2px}.fb-stack i{display:block;height:100%;transform-origin:left;animation:hgx .7s var(--ease) both}
+.fb-list{display:flex;flex-direction:column;gap:10px}.fb-row{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 96px;align-items:center;gap:12px;font-size:13.5px}.fb-row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fb-row small{text-align:right;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.fb-bar{height:10px;border-radius:99px;background:var(--cream);overflow:hidden}.fb-bar i{display:block;height:100%;border-radius:99px;transform-origin:left;animation:hgx .7s var(--ease) both}
+.fsess{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}.fs-row{display:grid;grid-template-columns:118px 10px minmax(0,1fr) auto 70px;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.fs-row i{width:10px;height:10px;border-radius:3px}.fs-row b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fs-row small{color:var(--muted);font-weight:600;font-size:12px}.fs-t,.fs-d{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600;font-size:12.5px}.fs-d{text-align:right;color:var(--ink)}
+@container os (max-width:760px){.fb-row{grid-template-columns:minmax(0,1fr) 80px}.fb-row .fb-bar{grid-column:1/-1;order:3}.fs-row{grid-template-columns:96px 10px minmax(0,1fr) 56px}.fs-row small{display:none}}
 /* habits review + graph */
 .hrev{display:flex;align-items:center;gap:12px;background:var(--yellow);border-radius:18px;padding:12px 16px;font-size:14px}.hrev p{flex:1;margin:0}
 .hg-card{display:flex;flex-direction:column;gap:16px}
@@ -1188,10 +1194,14 @@ const tTotal=()=>TM.kind==='pomo'?TM.dur[TM.phase]*60:TM.kind==='cd'?TM.cdTotal:
 const tLeft=()=>TM.kind==='pomo'?TM.remaining:TM.kind==='cd'?TM.cdLeft:TM.sw;
 const tProg=()=>TM.kind==='sw'?(TM.sw%3600)/3600:1-tLeft()/tTotal();
 const tText=()=>TM.kind==='sw'?hms(TM.sw):mmss(tLeft());
-function logFocus(min,sub){if(min<1)return;const e=nowH(),s=Math.max(0,e-min/60);(S.focus=S.focus||[]).push({id:uid(),d:today(),s,e,sub});persist()}
+function logFocus(min,sub){if(min<1)return;const e=nowH(),s=Math.max(0,e-min/60),a=findTask(S.active);(S.focus=S.focus||[]).push({id:uid(),d:today(),s,e,sub,...(a?{t:a.t.t,tid:a.t.id}:{})});persist()}
+/* seconds of focus done in the current session, and how much of it is already on the timeline */
+function tElapsed(){return TM.kind==='pomo'?(TM.phase==='work'?Math.max(0,TM.dur.work*60-TM.remaining):0):TM.kind==='cd'?Math.max(0,TM.cdTotal-TM.cdLeft):TM.sw}
+function flushFocus(final){const el=tElapsed(),d=el-(TM.logged||0);let min=0;if(d>=60){const a=findTask(S.active);min=d/60;logFocus(min,subOf(a&&a.t));TM.logged=el}if(final)TM.logged=0;saveTM();return min}
+function savedMsg(min){return min>=1?`Saved ${hmin(Math.round(min))} to your timeline`:''}
 function advancePhase(completed){
  if(TM.kind!=='pomo'){TM.running=false;return}
- if(TM.phase==='work'){if(completed){const a=findTask(S.active);logFocus(TM.dur.work,subOf(a&&a.t))}TM.phase=TM.round>=TM.rounds?'long':'short'}
+ if(TM.phase==='work'){flushFocus(true);TM.phase=TM.round>=TM.rounds?'long':'short'}
  else{TM.round=TM.phase==='long'?1:Math.min(TM.rounds,TM.round+1);TM.phase='work'}
  TM.remaining=TM.dur[TM.phase]*60;TM.running=TM.phase==='work'?false:TM.auto;
 }
@@ -1331,22 +1341,37 @@ class OS{
   const u=this.ui,R=focusStats(u.range),blocks=S.focus.filter(f=>f.d===u.tlDay).sort((a,b)=>a.s-b.s),tot=blocks.reduce((a,b)=>a+b.e-b.s,0);
   const subs={};blocks.forEach(b=>subs[b.sub]=(subs[b.sub]||0)+(b.e-b.s));
   const fmtV=v=>v?(v>=10?Math.round(v)+'h':(+v.toFixed(1))+'h'):'';
-  return `${this.head('Focus','Sessions you finish are saved to your timeline automatically.',`<div class="row" style="gap:8px"><button class="pill pc-only" data-act="goMode" data-k="focus">${ic('timer',16)} Timer</button><button class="pill ghost" data-act="modal" data-k="log">${ic('plus',16)} Log time</button></div>`)}
+  return `${this.head('Focus','Time is saved when you pause, reset, skip or finish the timer.',`<div class="row" style="gap:8px"><button class="pill pc-only" data-act="goMode" data-k="focus">${ic('timer',16)} Timer</button><button class="pill ghost" data-act="modal" data-k="log">${ic('plus',16)} Log time</button></div>`)}
   <div class="g g21">
    <div class="card c-pink" style="padding:28px 22px">${timerHTML()}</div>
    <div class="card"><div class="ch"><h3>Your focus</h3><select class="inp" style="width:auto;padding:8px 32px 8px 12px;font-size:13.5px;font-weight:600" data-ch="range" aria-label="Range">${['Today','Week','Month','3M','6M','1Y','All'].map(k=>`<option value="${k}" ${u.range===k?'selected':''}>${{Today:'Today',Week:'Last 7 days',Month:'Last 30 days','3M':'3 months','6M':'6 months','1Y':'1 year',All:'All time'}[k]}</option>`).join('')}</select></div>
     <div class="statrow" style="margin-top:0">${[['Total',hmin(R.total)],['Daily average',u.range==='Today'?'–':hmin(R.avg)],['Streak',R.streak+(R.streak===1?' day':' days')],['Peak hour',R.peak===null?'–':fmtH(R.peak).replace(':00','')]].map(([l,v])=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
     ${vbars(R.labels,R.vals,R.vals.length-1,'#E4DAC8',fmtV,150)}</div>
   </div>
+  ${this.focusBreak()}
   <div class="card"><div class="ch"><h3>Day timeline</h3>${this.dateNav('tlDay',u.tlDay,today())}</div>
    <div class="row" style="gap:26px;flex-wrap:wrap;margin-bottom:6px"><div class="stat"><div class="v">${hmin(tot*60)}</div><div class="l">focused</div></div><div class="stat"><div class="v">${blocks.length}</div><div class="l">sessions</div></div></div>
    ${blocks.length?`<div class="tl-wrap"><div class="tl">
     ${Array.from({length:25},(_,i)=>`<div class="hr" style="left:${i/24*100}%"></div>${i%3===0?`<div class="hl" style="left:${i/24*100}%">${pad(i)}</div>`:''}`).join('')}
     ${blocks.map(b=>`<div class="blk" style="left:${b.s/24*100}%;width:${(b.e-b.s)/24*100}%;background:${SUBC[b.sub]||SUBC.Other}" title="${b.sub} · ${hmin((b.e-b.s)*60)}">${(b.e-b.s)>=.75?`${b.sub}<small>${hmin((b.e-b.s)*60)}</small>`:''}</div>`).join('')}
     ${u.tlDay===today()?`<div class="nowl" data-now style="left:${nowH()/24*100}%"></div>`:''}
-   </div></div><div class="legend" style="margin-top:8px">${Object.entries(subs).map(([k,v])=>`<span><i style="background:${SUBC[k]||SUBC.Other}"></i>${k} · ${hmin(v*60)}</span>`).join('')}</div>`
+   </div></div><div class="legend" style="margin-top:8px">${Object.entries(subs).map(([k,v])=>`<span><i style="background:${SUBC[k]||SUBC.Other}"></i>${k} · ${hmin(v*60)}</span>`).join('')}</div>
+   <div class="fsess">${blocks.map(b=>`<div class="fs-row"><span class="fs-t">${fmtH(b.s)} – ${fmtH(b.e)}</span><i style="background:${SUBC[b.sub]||SUBC.Other}"></i><b>${esc(b.t||b.sub||'Focus')}</b><small>${esc(b.sub||'Other')}</small><span class="fs-d">${hmin((b.e-b.s)*60)}</span></div>`).join('')}</div>`
    :`<div class="empty">No focus sessions on ${rel(u.tlDay).toLowerCase()==='today'?'this day yet':dayLabel(u.tlDay)}. Start the timer or log time you studied away from it.</div>`}
   </div>`;
+ }
+
+ focusBreak(){
+  const u=this.ui,T=today(),N={Today:1,Week:7,Month:30,'3M':91,'6M':182,'1Y':365}[u.range],from=N?addDays(T,-(N-1)):'0000',L=S.focus.filter(f=>f.d>=from&&f.d<=T);
+  const tot=L.reduce((a,f)=>a+(f.e-f.s),0),bySub={},byTask={};
+  L.forEach(f=>{const h=f.e-f.s;bySub[f.sub||'Other']=(bySub[f.sub||'Other']||0)+h;const k=f.t||`(${f.sub||'Other'}, no task)`;const o=byTask[k]=byTask[k]||{h:0,n:0,sub:f.sub||'Other'};o.h+=h;o.n++});
+  const subs=Object.entries(bySub).sort((a,b)=>b[1]-a[1]),tasks=Object.entries(byTask).sort((a,b)=>b[1].h-a[1].h).slice(0,10),mx=tasks.length?tasks[0][1].h:1;
+  const lbl={Today:'today',Week:'in the last 7 days',Month:'in the last 30 days','3M':'in 3 months','6M':'in 6 months','1Y':'in a year',All:'all time'}[u.range]||'';
+  if(!L.length)return `<div class="card c-white"><div class="ch"><h3>What you focused on</h3></div><div class="empty">No focus sessions ${lbl}. Start the timer on a task and it shows up here.</div></div>`;
+  return `<div class="card c-white"><div class="ch"><div><h3>What you focused on</h3><p class="muted" style="font-size:13px;margin-top:2px">${hmin(tot*60)} across ${L.length} session${L.length===1?'':'s'} ${lbl}</p></div></div>
+   <div class="fb-stack">${subs.map(([k,v])=>`<i style="width:${v/tot*100}%;background:${SUBC[k]||SUBC.Other}" title="${k} · ${hmin(v*60)}"></i>`).join('')}</div>
+   <div class="legend" style="margin:10px 0 16px">${subs.map(([k,v])=>`<span><i style="background:${SUBC[k]||SUBC.Other}"></i>${k} · ${hmin(v*60)} · ${Math.round(v/tot*100)}%</span>`).join('')}</div>
+   <div class="fb-list">${tasks.map(([k,o])=>`<div class="fb-row"><b title="${esc(k)}">${esc(k)}</b><div class="fb-bar"><i style="width:${o.h/mx*100}%;background:${SUBC[o.sub]||SUBC.Other}"></i></div><small>${hmin(o.h*60)} · ${o.n}×</small></div>`).join('')}</div></div>`;
  }
 
  /* ---------- TASKS ---------- */
@@ -1937,7 +1962,7 @@ class OS{
   switch(a){
    case 'go':if(b.dataset.tab)u.mTab=b.dataset.tab;
     /* PC: Focus = the big full-screen timer (same as Today > Focus); Today = overview. Phone unchanged. */
-    if(b.closest('.side')&&this.el.clientWidth>=761){if(k==='focus')return this.go('home',{mode:'focus'});if(k==='home')return this.go('home',{mode:'home'})}
+    if(b.closest('.side')&&this.el.clientWidth>=761){if(k==='home')return this.go('home',{mode:'home'})}
     return this.go(k);
    case 'mode':u.mode=k;if(k==='focus'&&!TM.running&&TM.kind==='pomo'&&TM.phase==='work'&&TM.remaining===TM.dur.work*60){}return R();
    case 'goMode':return this.go('home',{mode:k});
@@ -1948,12 +1973,12 @@ class OS{
    case 'mixPlay':if(AUD.playing)audioStop();else if(!audioStart())return this.toast('Sound is not supported in this browser');return R();
    case 'mixPreset':Object.assign(S.mixer,JSON.parse(b.dataset.v));if(!AUD.playing)audioStart();audioLevels();return C();
    case 'flipToggle':S.settings.flip=!S.settings.flip;return C();
-   case 'tKind':TM.kind=k;TM.running=false;return R();
-   case 'tPhase':TM.phase=k;TM.remaining=TM.dur[k]*60;TM.running=false;return R();
-   case 'tPlay':stepTimer();TM.running=!TM.running;TM.last=TM.running?Date.now():0;saveTM();if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
-   case 'tReset':if(TM.kind==='pomo')TM.remaining=TM.dur[TM.phase]*60;if(TM.kind==='cd')TM.cdLeft=TM.cdTotal;if(TM.kind==='sw')TM.sw=0;TM.running=false;return R();
-   case 'tSkip':advancePhase(false);return R();
-   case 'tSave':{const m=Math.round(TM.sw/60);if(m<1)return this.toast('Run it for at least a minute first');const x=findTask(S.active);logFocus(m,subOf(x&&x.t));TM.sw=0;TM.running=false;R();return this.toast(`Saved ${hmin(m)} to your timeline`)}
+   case 'tKind':{stepTimer();const m=flushFocus(true);TM.kind=k;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
+   case 'tPhase':{stepTimer();const m=flushFocus(true);TM.phase=k;TM.remaining=TM.dur[k]*60;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
+   case 'tPlay':{stepTimer();const wasOn=TM.running;const m=wasOn?flushFocus(false):0;TM.running=!TM.running;TM.last=TM.running?Date.now():0;saveTM();if(m)setTimeout(()=>this.toast(savedMsg(m)),0)}if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
+   case 'tReset':{stepTimer();const m=flushFocus(true);if(TM.kind==='pomo')TM.remaining=TM.dur[TM.phase]*60;if(TM.kind==='cd')TM.cdLeft=TM.cdTotal;if(TM.kind==='sw')TM.sw=0;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
+   case 'tSkip':{stepTimer();const work=TM.kind==='pomo'&&TM.phase==='work',el=tElapsed()-(TM.logged||0);advancePhase(false);R();if(work&&el>=60)this.toast(savedMsg(el/60));return}
+   case 'tSave':{stepTimer();const before=TM.logged||0;if(TM.sw-before<60&&!before)return this.toast('Run it for at least a minute first');const m=flushFocus(true);TM.sw=0;TM.running=false;R();return this.toast(m?savedMsg(m):'Saved to your timeline')}
    case 'tVis':TM.visual=k;return R();
    case 'tAuto':TM.auto=!TM.auto;return R();
    case 'tDur':TM.dur[k]=Math.min(120,Math.max(5,TM.dur[k]+ +b.dataset.d));if(TM.phase===k&&!TM.running)TM.remaining=TM.dur[k]*60;return R();
@@ -1966,7 +1991,7 @@ class OS{
    case 'delTask':{const x=findTask(b.dataset.id);if(!x)return;const l=S.tasks[x.d];const i=l.indexOf(x.t);l.splice(i,1);S.lastTask={d:x.d,t:x.t,i};C();return this.toast('Task deleted','undoTask')}
    case 'undoTask':if(S.lastTask){(S.tasks[S.lastTask.d]=S.tasks[S.lastTask.d]||[]).splice(S.lastTask.i,0,S.lastTask.t);S.lastTask=null;C()}return;
    case 'moveToday':{const x=findTask(b.dataset.id);if(!x)return;S.tasks[x.d].splice(S.tasks[x.d].indexOf(x.t),1);x.t.carried=true;(S.tasks[T]=S.tasks[T]||[]).push(x.t);C();return this.toast('Moved to today')}
-   case 'focusTask':S.active=b.dataset.id;TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;TM.running=true;TM.last=Date.now();saveTM();persist();return this.go('home',{mode:'focus'});
+   case 'focusTask':stepTimer();flushFocus(true);S.active=b.dataset.id;TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;TM.running=true;TM.last=Date.now();saveTM();persist();return this.go('home',{mode:'focus'});
    case 'taskDay':u.taskDay=addDays(u.taskDay,+b.dataset.d);return R();
    case 'taskSet':u.taskDay=b.dataset.d;return R();
    case 'ntTop':u.nt.pri=u.nt.pri==='top'?'normal':'top';return R();
@@ -2198,7 +2223,7 @@ function stepTimer(){
   if(TM.kind==='pomo'){const d=Math.min(sec,TM.remaining);TM.remaining-=d;sec-=d;
    if(TM.remaining<=0){const wasWork=TM.phase==='work';advancePhase(true);rr=true;msg=wasWork?`Nice. ${TM.phase==='long'?'Long':'Short'} break${TM.running?' started':''}.`:'Break over. Ready for the next round?'}}
   else if(TM.kind==='cd'){const d=Math.min(sec,TM.cdLeft);TM.cdLeft-=d;sec-=d;
-   if(TM.cdLeft<=0){TM.cdLeft=TM.cdTotal;TM.running=false;const x=findTask(S.active);logFocus(TM.cdTotal/60,subOf(x&&x.t));rr=true;msg='Time is up. Session saved.'}}
+   if(TM.cdLeft<=0){flushFocus(true);TM.cdLeft=TM.cdTotal;TM.running=false;rr=true;msg='Time is up. Session saved.'}}
   else{TM.sw+=sec;sec=0}
  }
  if(!TM.running)TM.last=0;

@@ -466,7 +466,7 @@
       if (t.done) { const r = box(nc); burst(r.right - 50, r.bottom - 24, ['#7BB33A', '#C9EC6E', '#3F7A12'], 10, 26); }
     }
     else if (a === 'focus') {
-      const id = b.dataset.id; S.active = id; TM.kind = 'pomo'; TM.phase = 'work'; TM.remaining = TM.dur.work * 60; TM.running = true; TM.last = Date.now(); saveTM(); save();
+      const id = b.dataset.id; try { stepTimer(); flushFocus(true); } catch (_) {} S.active = id; TM.kind = 'pomo'; TM.phase = 'work'; TM.remaining = TM.dur.work * 60; TM.running = true; TM.last = Date.now(); saveTM(); save();
       st.I.go('home', { mode: 'focus' });
     }
   }
