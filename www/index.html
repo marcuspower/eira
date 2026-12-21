@@ -388,32 +388,24 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .ecls button.on{color:var(--ink)}.ecls .t-Need.on{background:var(--blue)}.ecls .t-Want.on{background:var(--pink)}.ecls .t-Business.on{background:var(--yellow)}
 .lim{height:12px;border-radius:99px;background:rgba(255,250,243,.7);overflow:hidden;display:flex;margin:16px 0 10px}
 .lim i{display:block;height:100%}
-/* Kharcha tab: same size as the Overview tab */
-.kh{gap:18px}.kh .g{gap:18px}
-.kh .card{padding:26px 28px}
-.kh .eyebrow{font-size:13px;letter-spacing:.08em}
-.kh .st{font-size:13px;padding:4px 11px}
-.kh .big-n{font-size:48px}
-.kh-of{font-weight:600;font-size:18px;color:var(--ink2)}
-.kh .lim{height:14px;margin:18px 0 12px}
-.kh-sub{font-size:15.5px;font-weight:600}
-.kh-today{font-size:15px;font-weight:600}
-.kh .amtin span{font-size:44px}.kh .amtin input{font-size:54px}
-.kh-seg{padding:4px}.kh-seg button{padding:8px 16px;font-size:15px}
-.kh .cats{gap:8px}.kh .cat{padding:10px 18px;font-size:16px}
-.kh .addfields{gap:10px}.kh .inp{font-size:16.5px;padding:14px 16px}
-.kh .pill{padding:15px 24px;font-size:16px}
-.kh h3{font-size:24px;letter-spacing:-.01em}
-.kh .inp.kh-q{max-width:240px;padding:11px 16px;font-size:16px}
-.kh .chips{gap:6px}.kh .chip{padding:7px 13px;font-size:14.5px}
-.kh .daygrp{font-size:13.5px;padding:18px 2px 8px}
-.kh .erow{gap:14px;padding:14px 4px;font-size:17px}
-.kh .erow .dot{width:12px;height:12px}
-.kh .erow .nt span{font-size:14.5px}
-.kh .erow .a{font-family:var(--fd);font-weight:600;font-size:20px}
-.kh .ecls{gap:6px;margin-top:8px}.kh .ecls button{font-size:13px;padding:5px 12px}
-.kh .ibtn{width:40px;height:40px}
-@container os (max-width:760px){.kh .card{padding:22px}.kh .big-n{font-size:44px}.kh .amtin input{font-size:48px}.kh .amtin span{font-size:40px}.kh h3{font-size:21px}.kh .cat{padding:9px 15px;font-size:15px}.kh .erow{font-size:16px}.kh .erow .a{font-size:18px}.kh .pill{padding:13px 18px;font-size:15px}.kh .inp.kh-q{max-width:none}}
+/* Kharcha tab: a touch bigger than the base sizes */
+.kh .card{padding:24px}
+.kh .st{font-size:12px;padding:3px 9px}
+.kh .big-n{font-size:42px}
+.kh-of{font-weight:600;font-size:16px;color:var(--ink2)}
+.kh-sub{font-size:14px;font-weight:600}
+.kh-today{font-size:14px;font-weight:600}
+.kh-seg{padding:3px}.kh-seg button{padding:6px 14px;font-size:13.5px}
+.kh .cat{padding:8px 15px;font-size:14.5px}
+.kh .pill{padding:12px 20px;font-size:15px}
+.kh h3{font-size:21px}
+.kh .inp.kh-q{max-width:220px;padding:9px 14px;font-size:15px}
+.kh .chip{font-size:13.5px}
+.kh .erow{padding:12px 4px;font-size:15.5px}
+.kh .erow .nt span{font-size:13px}
+.kh .erow .a{font-family:var(--fd);font-weight:600;font-size:17px}
+.kh .ecls button{font-size:12px;padding:4px 10px}
+@container os (max-width:760px){.kh .card{padding:20px}.kh .big-n{font-size:38px}.kh h3{font-size:20px}.kh .pill{padding:12px 16px;font-size:14.5px}.kh .inp.kh-q{max-width:none}}
 .chart-wrap{position:relative}
 .tip{position:absolute;background:var(--ink);color:var(--white);border-radius:14px;padding:9px 12px;font-size:12px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);line-height:1.5}
 .tip b{font-family:var(--fd);font-size:14px}
@@ -1314,11 +1306,12 @@ class OS{
   const m=this.el.querySelector('.main'),w=m&&m.querySelector(':scope>.wrap');if(!w)return;
   w.style.zoom='';w.style.maxWidth='';
   if(this.el.clientWidth<961||this.ui.page==='ai'||this.ui.page==='schedule'||this.ui.page==='stats')return;
+  /* Kharcha's entry list is long: let it scroll at full size instead of shrinking */
+  if(this.ui.page==='money'&&this.ui.mTab==='kharcha')return;
   const cs=getComputedStyle(m),other=[...m.children].filter(c=>c!==w&&c.offsetHeight).reduce((x,c)=>x+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0),0);
   const avail=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-other,need=w.scrollHeight;
   if(need<=avail+1)return;
-  /* only a small shrink; a long page (like Kharcha's entry list) scrolls instead of turning tiny */
-  const z=avail/need;if(z<.88)return;w.style.zoom=z;w.style.maxWidth='none';
+  const z=Math.max(.64,avail/need);w.style.zoom=z;w.style.maxWidth='none';
  }
  toast(msg,undo){clearTimeout(this.tt);const box=this.el.querySelector('[data-toast]');if(!box)return;
   box.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?`<button data-act="${undo}">Undo</button>`:''}</div>`;
