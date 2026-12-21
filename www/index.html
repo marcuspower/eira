@@ -976,7 +976,7 @@ let CID=0;
 
 /* ======================= categories & example data ======================= */
 const DEF_CATS=[
- {n:'Rent',b:9000,t:'Need',g:'Personal',c:'#C9B8E8'},{n:'Gym food',b:5500,t:'Need',g:'Personal',c:'#9AAB63'},{n:'Gym fee',b:700,t:'Need',g:'Personal',c:'#6F8139'},
+ {n:'Rent',b:9000,t:'Need',g:'Personal',c:'#C9B8E8'},{n:'Food',b:3000,t:'Need',g:'Personal',c:'#E8B04A'},{n:'Gym food',b:5500,t:'Need',g:'Personal',c:'#9AAB63'},{n:'Gym fee',b:700,t:'Need',g:'Personal',c:'#6F8139'},
  {n:'Travel',b:1500,t:'Need',g:'Personal',c:'#B6CAEB'},{n:'Outings',b:1500,t:'Want',g:'Personal',c:'#F5B8DB'},{n:'Clothes',b:1000,t:'Want',g:'Personal',c:'#E58BBF'},
  {n:'Misc',b:500,t:'Need',g:'Personal',c:'#D8CBB2'},{n:'Learning',b:800,t:'Other',g:'Personal',c:'#F5D867'},{n:'Ghar/People',b:1000,t:'Other',g:'Personal',c:'#E9A86B'},
  {n:'Salary',b:12000,t:'Business',g:'Business',c:'#7F9FD6'},{n:'Phone/Assets',b:3000,t:'Business',g:'Business',c:'#4F6EA8'},{n:'Tools',b:2000,t:'Business',g:'Business',c:'#A7B9DD'}];
@@ -1035,7 +1035,8 @@ function blank(){const s=seed();Object.assign(s,{example:false,at:Date.now(),tas
 const PAY=[{n:'Union',icon:'bank',c:'#B6CAEB'},{n:'Kotak',icon:'bank',c:'#F5B8DB'},{n:'FamPay',icon:'card',c:'#F5D867'},{n:'Cash',icon:'cash',c:'#9AAB63'}],PAYN=PAY.map(p=>p.n);
 const payOpts=sel=>[...PAYN,...(sel&&!PAYN.includes(sel)?[sel]:[])].map(n=>`<option ${sel===n?'selected':''}>${esc(n)}</option>`).join('');
 /* payment accounts are Union, Kotak, FamPay, Cash; an old account stays only while it holds positive money; empty or negative ones are dropped */
-function fixAccounts(){if(!S||!Array.isArray(S.accounts))return;const old=S.accounts;S.accounts=[...PAY.map(p=>old.find(x=>x.n===p.n)||{n:p.n,icon:p.icon,bal:0,c:p.c}),...old.filter(x=>!PAYN.includes(x.n)&&Math.round(x.bal||0)>0)]}
+function fixCats(){if(!S||!Array.isArray(S.cats))return;if(!S.cats.some(c=>c.n==='Food')){const i=S.cats.findIndex(c=>c.n==='Gym food');S.cats.splice(i<0?1:i,0,{n:'Food',b:3000,t:'Need',g:'Personal',c:'#E8B04A'})}}
+function fixAccounts(){fixCats();if(!S||!Array.isArray(S.accounts))return;const old=S.accounts;S.accounts=[...PAY.map(p=>old.find(x=>x.n===p.n)||{n:p.n,icon:p.icon,bal:0,c:p.c}),...old.filter(x=>!PAYN.includes(x.n)&&Math.round(x.bal||0)>0)]}
 const LS='eira-v2';
 let S;try{S=JSON.parse(localStorage.getItem(LS))}catch(_){S=null}
 if(!S||S.v!==2)S=seed();
@@ -1102,6 +1103,7 @@ const catOf=n=>S.cats.find(c=>c.n===n)||{n,b:0,t:'Other',g:'Personal',c:'#D8CBB2
 const CLS=[['Need','Need'],['Want','Want'],['Business','Business']];
 const defCls=n=>{const c=catOf(n);return c.g==='Business'?'Business':c.t==='Need'?'Need':c.t==='Want'?'Want':''};
 const clsOf=e=>e.cls||defCls(e.cat);
+const kAddCls=u=>u.kAddCls||(defCls(u.kCat)==='Want'?'Want':'Need');
 function monthTotals(k){
  const by={};S.cats.forEach(c=>by[c.n]=0);let needs=0,wants=0,other=0,biz=0;
  S.ledger.forEach(e=>{if(mKey(e.d)!==k)return;by[e.cat]=(by[e.cat]||0)+e.amt;const t=clsOf(e);if(t==='Business')biz+=e.amt;else if(t==='Need')needs+=e.amt;else if(t==='Want')wants+=e.amt;else other+=e.amt});
@@ -1143,7 +1145,7 @@ function bgStyle(mode){const k=S.settings.bg[mode];if(k==='custom'&&BGIMG[mode])
 const isDark=mode=>DARKBG.includes(S.settings.bg[mode]);
 
 /* ======================= payment message parser ======================= */
-const KW={'Gym food':/zomato|swiggy|blinkit|zepto|bigbasket|grocer|dmart|milk|paneer|whey|restaurant|dominos|kfc|mcdonald|instamart|food/i,'Travel':/uber|ola|rapido|metro|irctc|railway|\bbus\b|petrol|fuel|fastag|redbus|cab|auto/i,'Outings':/pvr|inox|bookmyshow|movie|\bbar\b|club|party|cafe|starbucks/i,'Clothes':/myntra|ajio|zara|h&m|westside|cloth|shoe|decathlon|nykaa/i,'Rent':/\brent\b|landlord/i,'Gym fee':/\bgym\b|cult\.?fit|fitness/i,'Learning':/udemy|coursera|course|kindle|unacademy|book/i,'Phone/Assets':/croma|reliance digital|recharge|\bjio\b|airtel|\bvi\b|mobile/i,'Tools':/adobe|canva|figma|notion|subscription|software|google one|icloud|openai|capcut/i};
+const KW={'Gym food':/whey|protein|paneer|oats|creatine|eggs?\b|chicken breast/i,'Food':/zomato|swiggy|blinkit|zepto|bigbasket|grocer|dmart|milk|restaurant|dominos|kfc|mcdonald|instamart|food|chai|tea|coffee|maggi|lunch|dinner|breakfast|snack|thali|pizza|burger|biryani|momos|samosa|canteen|mess|tiffin/i,'Travel':/uber|ola|rapido|metro|irctc|railway|\bbus\b|petrol|fuel|fastag|redbus|cab|auto/i,'Outings':/pvr|inox|bookmyshow|movie|\bbar\b|club|party|cafe|starbucks/i,'Clothes':/myntra|ajio|zara|h&m|westside|cloth|shoe|decathlon|nykaa/i,'Rent':/\brent\b|landlord/i,'Gym fee':/\bgym\b|cult\.?fit|fitness/i,'Learning':/udemy|coursera|course|kindle|unacademy|book/i,'Phone/Assets':/croma|reliance digital|recharge|\bjio\b|airtel|\bvi\b|mobile/i,'Tools':/adobe|canva|figma|notion|subscription|software|google one|icloud|openai|capcut/i};
 function guessCat(t){for(const [c,r] of Object.entries(KW))if(r.test(t)&&S.cats.some(x=>x.n===c))return c;return 'Misc'}
 function parsePayment(txt){
  const t=String(txt||'').replace(/\s+/g,' ').trim();if(!t)return null;
@@ -1664,6 +1666,7 @@ class OS{
      <label class="amtin"><span>₹</span><input inputmode="decimal" placeholder="0" value="${esc(u.kAmt)}" data-in="kAmt" aria-label="Amount in rupees"></label>
      <div class="row" style="justify-content:space-between;margin:16px 0 10px"><span class="eyebrow">Category</span><div class="seg wh kh-seg">${[[false,'Personal'],[true,'Business']].map(([v,l])=>`<button type="button" class="${u.kBiz===v?'on':''}" data-act="kBiz" data-k="${v?1:0}">${l}</button>`).join('')}</div></div>
      <div class="cats">${cats.map(c=>`<button type="button" class="cat ${u.kCat===c.n?'on':''}" data-act="kCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
+     ${u.kBiz?'':`<div class="row kclsrow" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px"><span class="eyebrow">Need or want?</span><div class="seg wh kh-seg">${[['Need','Need'],['Want','Want']].map(([v,l])=>`<button type="button" class="${kAddCls(u)===v?'on':''}" data-act="kAddCls" data-k="${v}">${l}</button>`).join('')}</div></div>`}
      <div class="addfields" style="margin-top:14px"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note">
       <select class="inp" data-ch="kAcc" aria-label="Paid from">${payOpts(u.kAcc)}</select>
       <input class="inp" type="date" value="${u.kDate}" max="${today()}" data-ch="kDate" aria-label="Date"></div>
@@ -1927,6 +1930,7 @@ class OS{
     <button class="pill big" type="submit">Add task</button></form>`}
   if(k==='expq'){const cats=S.cats.filter(c=>c.g!=='Business');inner=head('New expense')+`<form class="g" style="gap:14px" data-form="kAdd"><label class="amtin"><span>₹</span><input inputmode="decimal" placeholder="0" value="${esc(u.kAmt)}" data-in="kAmt" aria-label="Amount"></label>
     <div class="cats">${S.cats.map(c=>`<button type="button" class="cat ${u.kCat===c.n?'on':''}" data-act="kCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
+    ${catOf(u.kCat).g==='Business'?'':`<div class="row kclsrow" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:14px"><span class="eyebrow">Need or want?</span><div class="seg wh kh-seg">${[['Need','Need'],['Want','Want']].map(([v,l])=>`<button type="button" class="${kAddCls(u)===v?'on':''}" data-act="kAddCls" data-k="${v}">${l}</button>`).join('')}</div></div>`}
     <div class="addfields"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note"><select class="inp" data-ch="kAcc" aria-label="Paid from">${payOpts(u.kAcc)}</select><input class="inp" type="date" value="${u.kDate}" max="${today()}" data-ch="kDate" aria-label="Date"></div>
     <button class="pill big" type="submit">Add expense</button></form>`}
   if(k==='paste'){const p=u.parsed;inner=head('Paste payment')+`<p class="muted" style="font-size:14px;line-height:1.5">Copy the payment message or SMS from GPay, PhonePe, Paytm or your bank, and paste it here. Eira reads the amount, who you paid and the date.</p>
@@ -2084,7 +2088,7 @@ class OS{
   const u=this.ui,T=today();
   if(f==='addTask'||f==='addTaskQ'){const v=u.nt.t.trim();if(!v)return this.toast('Type a task first');const d=f==='addTask'?u.taskDay:u.taskDay>=T?u.taskDay:T;(S.tasks[d]=S.tasks[d]||[]).push({id:uid(),t:v,pri:u.nt.pri,tag:u.nt.tag,est:+u.nt.est,done:false,subs:[]});u.nt={...u.nt,t:'',pri:'normal'};if(f==='addTaskQ')u.modal=null;persist();renderAll();return this.toast(`Added to ${rel(d).toLowerCase()==='today'?'today':rel(d)}`)}
   if(f==='addSub'){const id=formEl.dataset.id,v=(u.subIn[id]||'').trim();if(!v)return;const x=findTask(id);if(x){(x.t.subs=x.t.subs||[]).push({t:v,done:false});u.subIn[id]='';persist();renderAll()}return}
-  if(f==='kAdd'){const v=parseFloat(u.kAmt);if(!(v>0))return this.toast('Enter an amount first');const e={id:uid(),d:u.kDate||T,amt:Math.round(v),cat:u.kCat,note:u.kNote.trim(),acc:u.kAcc};S.ledger.push(e);const a=S.accounts.find(x=>x.n===e.acc);if(a)a.bal-=e.amt;u.kAmt='';u.kNote='';if(u.modal==='expq')u.modal=null;persist();renderAll();this.lastAdd=e.id;return this.toast(`${inr(e.amt)} added to ${e.cat}`,'kUndoAdd')}
+  if(f==='kAdd'){const v=parseFloat(u.kAmt);if(!(v>0))return this.toast('Enter an amount first');const e={id:uid(),d:u.kDate||T,amt:Math.round(v),cat:u.kCat,note:u.kNote.trim(),acc:u.kAcc};if(catOf(e.cat).g!=='Business'){const cl=kAddCls(u);if(cl!==defCls(e.cat))e.cls=cl}u.kAddCls='';S.ledger.push(e);const a=S.accounts.find(x=>x.n===e.acc);if(a)a.bal-=e.amt;u.kAmt='';u.kNote='';if(u.modal==='expq')u.modal=null;persist();renderAll();this.lastAdd=e.id;return this.toast(`${inr(e.amt)} added to ${e.cat} · ${clsOf(e)}`,'kUndoAdd')}
   if(f==='ciAdd'){const v=Math.round(parseFloat(CI.amt));if(!(v>0))return this.toast('Enter an amount');S.ledger.push({id:uid(),d:T,amt:v,cat:CI.cat,note:'',acc:'Union'});const a=S.accounts.find(x=>x.n==='Union');if(a)a.bal-=v;CI.amt='';CI.k=false;persist();renderAll();return this.toast(`${inr(v)} added`)}
   if(f==='ai'){const q=u.ai.trim();if(!q||AI.busy)return;u.ai='';this.aiAsk(q,q,'chat');return}
  }
@@ -2151,7 +2155,8 @@ class OS{
    case 'mTab':u.mTab=k;u.budDraft=null;return R();
    case 'month':{const n=addMonths(u.month,+b.dataset.d);if(n<=mKey(T))u.month=n;u.kAll=false;return R()}
    case 'kBiz':u.kBiz=k==='1';u.kCat=S.cats.find(c=>u.kBiz?c.g==='Business':c.g!=='Business').n;return R();
-   case 'kCat':u.kCat=k;return R();
+   case 'kCat':u.kCat=k;u.kAddCls='';return R();
+   case 'kAddCls':u.kAddCls=k;return R();
    case 'kAll':u.kAll=true;return R();
    case 'kCls':{const e=S.ledger.find(x=>x.id===k);if(!e)return;const v=b.dataset.v,def=defCls(e.cat);if(v===def)delete e.cls;else e.cls=v;return C()}
    case 'kClsF':u.kCls=k;return R();
