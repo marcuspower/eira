@@ -388,6 +388,32 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .ecls button.on{color:var(--ink)}.ecls .t-Need.on{background:var(--blue)}.ecls .t-Want.on{background:var(--pink)}.ecls .t-Business.on{background:var(--yellow)}
 .lim{height:12px;border-radius:99px;background:rgba(255,250,243,.7);overflow:hidden;display:flex;margin:16px 0 10px}
 .lim i{display:block;height:100%}
+/* Kharcha tab: same size as the Overview tab */
+.kh{gap:18px}.kh .g{gap:18px}
+.kh .card{padding:26px 28px}
+.kh .eyebrow{font-size:13px;letter-spacing:.08em}
+.kh .st{font-size:13px;padding:4px 11px}
+.kh .big-n{font-size:48px}
+.kh-of{font-weight:600;font-size:18px;color:var(--ink2)}
+.kh .lim{height:14px;margin:18px 0 12px}
+.kh-sub{font-size:15.5px;font-weight:600}
+.kh-today{font-size:15px;font-weight:600}
+.kh .amtin span{font-size:44px}.kh .amtin input{font-size:54px}
+.kh-seg{padding:4px}.kh-seg button{padding:8px 16px;font-size:15px}
+.kh .cats{gap:8px}.kh .cat{padding:10px 18px;font-size:16px}
+.kh .addfields{gap:10px}.kh .inp{font-size:16.5px;padding:14px 16px}
+.kh .pill{padding:15px 24px;font-size:16px}
+.kh h3{font-size:24px;letter-spacing:-.01em}
+.kh .inp.kh-q{max-width:240px;padding:11px 16px;font-size:16px}
+.kh .chips{gap:6px}.kh .chip{padding:7px 13px;font-size:14.5px}
+.kh .daygrp{font-size:13.5px;padding:18px 2px 8px}
+.kh .erow{gap:14px;padding:14px 4px;font-size:17px}
+.kh .erow .dot{width:12px;height:12px}
+.kh .erow .nt span{font-size:14.5px}
+.kh .erow .a{font-family:var(--fd);font-weight:600;font-size:20px}
+.kh .ecls{gap:6px;margin-top:8px}.kh .ecls button{font-size:13px;padding:5px 12px}
+.kh .ibtn{width:40px;height:40px}
+@container os (max-width:760px){.kh .card{padding:22px}.kh .big-n{font-size:44px}.kh .amtin input{font-size:48px}.kh .amtin span{font-size:40px}.kh h3{font-size:21px}.kh .cat{padding:9px 15px;font-size:15px}.kh .erow{font-size:16px}.kh .erow .a{font-size:18px}.kh .pill{padding:13px 18px;font-size:15px}.kh .inp.kh-q{max-width:none}}
 .chart-wrap{position:relative}
 .tip{position:absolute;background:var(--ink);color:var(--white);border-radius:14px;padding:9px 12px;font-size:12px;pointer-events:none;white-space:nowrap;transform:translate(-50%,-100%);line-height:1.5}
 .tip b{font-family:var(--fd);font-size:14px}
@@ -1291,7 +1317,8 @@ class OS{
   const cs=getComputedStyle(m),other=[...m.children].filter(c=>c!==w&&c.offsetHeight).reduce((x,c)=>x+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0),0);
   const avail=m.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-other,need=w.scrollHeight;
   if(need<=avail+1)return;
-  const z=Math.max(.64,avail/need);w.style.zoom=z;w.style.maxWidth='none';
+  /* only a small shrink; a long page (like Kharcha's entry list) scrolls instead of turning tiny */
+  const z=avail/need;if(z<.88)return;w.style.zoom=z;w.style.maxWidth='none';
  }
  toast(msg,undo){clearTimeout(this.tt);const box=this.el.querySelector('[data-toast]');if(!box)return;
   box.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?`<button data-act="${undo}">Undo</button>`:''}</div>`;
@@ -1631,18 +1658,18 @@ class OS{
   const shown=u.kAll||q||fc?list:list.slice(0,14);
   let lastD='',rows='';shown.forEach(e=>{if(e.d!==lastD){lastD=e.d;rows+=`<div class="daygrp"><span>${rel(e.d)}</span><span class="num">${inr(dayTotal(e.d))}</span></div>`}const c=catOf(e.cat);
    rows+=`<div class="erow"><span class="dot" style="background:${c.c}"></span><div class="nt"><b>${esc(e.note||e.cat)}</b><span>${esc(e.cat)}${e.acc?' · '+esc(e.acc):''}</span><div class="ecls" role="group" aria-label="Type">${CLS.map(([v,l])=>`<button class="${clsOf(e)===v?'on':''} t-${v}" data-act="kCls" data-k="${e.id}" data-v="${v}" aria-pressed="${clsOf(e)===v}">${l}</button>`).join('')}</div></div><span class="a">${inr(e.amt)}</span><button class="ibtn" data-act="kEdit" data-k="${e.id}" aria-label="Edit">${ic('edit',15)}</button><button class="ibtn del" data-act="kDel" data-k="${e.id}" aria-label="Delete">${ic('x',15)}</button></div>`});
-  return `<div class="g g21" style="align-items:start">
+  return `<div class="g g21 kh" style="align-items:start">
    <div class="g">
     <div class="card c-pink">
      <div class="ch" style="margin-bottom:6px"><span class="eyebrow">Personal spending</span><span class="st ${st[1]}">${st[0]}</span></div>
-     <div class="row" style="align-items:baseline;flex-wrap:wrap;gap:8px"><span class="big-n">${inr(M.personal)}</span><span style="font-weight:600;color:var(--ink2)">of ${inr(cap)}</span></div>
+     <div class="row" style="align-items:baseline;flex-wrap:wrap;gap:8px"><span class="big-n">${inr(M.personal)}</span><span class="kh-of">of ${inr(cap)}</span></div>
      <div class="lim">${[[M.needs,'var(--ink)'],[M.wants,'#fff'],[M.other,'var(--blue2)']].map(([v,c])=>`<i style="width:${Math.min(100,v/cap*100)}%;background:${c}"></i>`).join('')}</div>
-     <div class="row" style="justify-content:space-between;font-size:13px;font-weight:600;flex-wrap:wrap;gap:6px"><span>${cap-M.personal>=0?`${inr(cap-M.personal)} left`:`${inr(M.personal-cap)} over`}${isNow&&left>0?` · ${left} days to go`:''}</span><span>Needs ${inrK(M.needs)} · Wants ${inrK(M.wants)} · Other ${inrK(M.other)}</span></div>
+     <div class="row kh-sub" style="justify-content:space-between;flex-wrap:wrap;gap:6px"><span>${cap-M.personal>=0?`${inr(cap-M.personal)} left`:`${inr(M.personal-cap)} over`}${isNow&&left>0?` · ${left} days to go`:''}</span><span>Needs ${inrK(M.needs)} · Wants ${inrK(M.wants)} · Other ${inrK(M.other)}</span></div>
     </div>
     <form class="card" data-form="kAdd">
-     <div class="ch" style="margin-bottom:8px"><span class="eyebrow">Add expense</span><span class="muted" style="font-size:13px;font-weight:600">Today ${inr(dayTotal(today()))}</span></div>
+     <div class="ch" style="margin-bottom:8px"><span class="eyebrow">Add expense</span><span class="muted kh-today">Today ${inr(dayTotal(today()))}</span></div>
      <label class="amtin"><span>₹</span><input inputmode="decimal" placeholder="0" value="${esc(u.kAmt)}" data-in="kAmt" aria-label="Amount in rupees"></label>
-     <div class="row" style="justify-content:space-between;margin:16px 0 10px"><span class="eyebrow">Category</span><div class="seg wh" style="padding:3px">${[[false,'Personal'],[true,'Business']].map(([v,l])=>`<button type="button" class="${u.kBiz===v?'on':''}" style="padding:5px 12px;font-size:12.5px" data-act="kBiz" data-k="${v?1:0}">${l}</button>`).join('')}</div></div>
+     <div class="row" style="justify-content:space-between;margin:16px 0 10px"><span class="eyebrow">Category</span><div class="seg wh kh-seg">${[[false,'Personal'],[true,'Business']].map(([v,l])=>`<button type="button" class="${u.kBiz===v?'on':''}" data-act="kBiz" data-k="${v?1:0}">${l}</button>`).join('')}</div></div>
      <div class="cats">${cats.map(c=>`<button type="button" class="cat ${u.kCat===c.n?'on':''}" data-act="kCat" data-k="${esc(c.n)}">${esc(c.n)}</button>`).join('')}</div>
      <div class="addfields" style="margin-top:14px"><input class="inp note" placeholder="Note (optional)" value="${esc(u.kNote)}" data-in="kNote" aria-label="Note">
       <select class="inp" data-ch="kAcc" aria-label="Paid from">${payOpts(u.kAcc)}</select>
@@ -1652,7 +1679,7 @@ class OS{
       <button type="button" class="pill soft" data-act="modal" data-k="scan">${ic('camera',16)} Scan notebook</button></div>
     </form>
    </div>
-   <div class="card c-white"><div class="ch" style="margin-bottom:4px"><h3>Entries</h3><input class="inp" style="max-width:200px;padding:8px 12px;font-size:14px" placeholder="Search" value="${esc(u.kq)}" data-in="kq" aria-label="Search entries"></div>
+   <div class="card c-white"><div class="ch" style="margin-bottom:4px"><h3>Entries</h3><input class="inp kh-q" placeholder="Search" value="${esc(u.kq)}" data-in="kq" aria-label="Search entries"></div>
     <div class="chips" style="margin:8px 0 4px">${[['','All',all.length],['Need','Needs',cnt('Need')],['Want','Wants',cnt('Want')],['Business','Business',cnt('Business')],['none','Not sorted',cnt('')]].filter(x=>x[0]===''||x[2]||fc===x[0]).map(([v,l,n])=>`<button class="chip ${fc===v?'on':''}" data-act="kClsF" data-k="${v}">${l} <span class="num" style="opacity:.6">${n}</span></button>`).join('')}</div>
     ${rows||`<div class="empty" style="margin-top:12px">${q?'Nothing matches that search.':fc?'Nothing here.':`No expenses in ${mLabel(k)} yet.`}</div>`}
     ${!q&&!fc&&list.length>14&&!u.kAll?`<button class="pill soft sm" style="margin-top:14px;width:100%" data-act="kAll">Show all ${list.length} entries</button>`:''}
