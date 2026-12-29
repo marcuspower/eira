@@ -25,6 +25,10 @@ edit(`${APP}/src/main/AndroidManifest.xml`, (x) => {
   return x.replace('</activity>', filters);
 });
 
+// 1b. Exact alarms, so the focus timer's notification shows at its real end time (Android 13+ grants this one without asking).
+edit(`${APP}/src/main/AndroidManifest.xml`, (x) => (x.includes('USE_EXACT_ALARM') ? x
+  : x.replace('</manifest>', '    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />\n</manifest>')));
+
 // 2. Our MainActivity (hands shared content to the app).
 const javaDir = `${APP}/src/main/java/app/eira/personal`;
 mkdirSync(javaDir, { recursive: true });

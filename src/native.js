@@ -17,6 +17,7 @@ import {
 
 const native = Capacitor.isNativePlatform();
 const CHECKIN_ID = 22;
+let timerQueue = Promise.resolve();
 
 window.EiraNative = {
   isNative: native,
@@ -69,6 +70,27 @@ window.EiraNative = {
       console.warn('Block reminders not scheduled', e);
       return false;
     }
+  },
+  // Focus timer end notifications. cancelIds: ids to drop. add: [{ id, title, body, at }], `at` in ms.
+  // Calls run one after another, so a quick start + pause can't leave a stale notification behind.
+  syncTimer(cancelIds, add) {
+    if (!native) return Promise.resolve(false);
+    timerQueue = timerQueue.then(async () => {
+      if (cancelIds.length) await LocalNotifications.cancel({ notifications: cancelIds.map((id) => ({ id })) });
+      if (!add.length) return true;
+      let p = await LocalNotifications.checkPermissions();
+      if (p.display !== 'granted') p = await LocalNotifications.requestPermissions();
+      if (p.display !== 'granted') return false;
+      await LocalNotifications.schedule({
+        notifications: add.map((n) => ({
+          id: n.id, title: n.title, body: n.body,
+          schedule: { at: new Date(n.at), allowWhileIdle: true },
+          extra: { eira: 'timer' },
+        })),
+      });
+      return true;
+    }).catch((e) => { console.warn('Timer notification not scheduled', e); return false; });
+    return timerQueue;
   },
   onBack(fn) { if (native) App.addListener('backButton', fn); },
   onResume(fn) { if (native) App.addListener('resume', fn); },

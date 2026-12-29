@@ -255,6 +255,12 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .timer{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .t-time{font-family:var(--fd);font-weight:600;font-size:110px;letter-spacing:-.04em;line-height:.9;font-variant-numeric:tabular-nums}
 .tv{width:112px;height:112px}
+/* second row under the Pomodoro/Countdown/Stopwatch tabs: quiet on purpose, tinted from the text colour so it works on any background */
+.t-opts{display:flex;justify-content:center;flex-wrap:wrap;gap:2px}
+.t-opts button{display:inline-flex;align-items:baseline;gap:5px;padding:7px 12px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;opacity:.72;transition:background .2s,opacity .2s}
+.t-opts button:hover{opacity:1}
+.t-opts button.on{opacity:1;background:color-mix(in srgb,currentColor 11%,transparent)}
+.t-opts small{font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
 .rounds{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:600}
 .rounds i{width:11px;height:11px;border-radius:50%;border:2px solid currentColor;opacity:.75}
 .rounds i.f{background:currentColor}
@@ -312,6 +318,18 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .legend i{width:10px;height:10px;border-radius:3px}
 .statrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
+.g-focus{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.f-timer{padding:28px 22px;display:flex;align-items:center;justify-content:center}
+.f-timer .timer{width:100%}
+.f-stats{display:flex;flex-direction:column;min-height:0}
+.fbars{flex:1;display:flex;gap:6px;min-height:170px;margin-top:4px}
+.fb{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.fb-track{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.fb-track i{display:block;width:min(64%,56px);min-height:2px;border-radius:10px;background:#E4DAC8}
+.fb.hi .fb-track i{background:var(--ink)}
+.fb-v{font-size:12px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb.hi .fb-v{font-weight:700}
+.fb-l{font-size:12px;color:var(--ink2);white-space:nowrap;line-height:1;height:12px}
 
 /* ---------- habits ---------- */
 .hrow{display:flex;align-items:center;gap:14px;background:var(--white);border-radius:20px;padding:12px 14px}
@@ -505,7 +523,7 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
 
 /* ---------- container queries ---------- */
 @container os (max-width:1100px){
-  .g21,.g2{grid-template-columns:minmax(0,1fr)}
+  .g21,.g2,.g-focus{grid-template-columns:minmax(0,1fr)}
   .aibtns{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bigclock{font-size:calc(112px * var(--cs,1))}
 }
@@ -540,6 +558,7 @@ input[type=range]{accent-color:var(--ink);flex:1;min-width:0}
   .dock button{flex:1;justify-content:center;padding:10px 6px;font-size:12.5px;flex-direction:column;gap:3px}
   .panel{box-shadow:none;max-height:none;overflow:visible;padding:16px}
   .t-time{font-size:80px}
+  .t-opts{flex-wrap:nowrap}.t-opts button{padding:9px 11px}
   .amb .bigclock{font-size:calc(104px * var(--cs,1))}
   .strip{gap:14px;padding:16px}
   .strip .sep{display:none}
@@ -1074,7 +1093,7 @@ function onbGoogle(){
 function onbLocal(){onbMark();EiraOnb.close()}
 function subscribe(uid){
  SYNC.unsubs.push(EiraFB.watchDoc(`users/${uid}/eira/main`,d=>{
-  if(d&&d.json&&d.at>S.at){try{const n=JSON.parse(d.json);if(n&&n.v===2){const fresh=S.at===0;const j=fresh?Object.fromEntries(Object.entries(S.journals).filter(([k])=>JAT[k.slice(0,7)])):S.journals;S={...n,journals:j};fixAccounts();SYNC.pushed.main=d.json;saveLocal();renderAll()}}catch(_){}}
+  if(d&&d.json&&d.at>S.at){try{const n=JSON.parse(d.json);if(n&&n.v===2){const fresh=S.at===0;const j=fresh?Object.fromEntries(Object.entries(S.journals).filter(([k])=>JAT[k.slice(0,7)])):S.journals;S={...n,journals:j};fixAccounts();SYNC.pushed.main=d.json;addLate();saveLocal();renderAll()}}catch(_){}}
   else if(d&&d.json&&d.at===S.at)SYNC.pushed.main=d.json;
   SYNC.gotMain=true;if(S.at>0)queuePush(true);
   if(SYNC.state==='connecting'||SYNC.state==='error')SYNC.state='synced';paintSync();
@@ -1258,16 +1277,54 @@ const tTotal=()=>TM.kind==='pomo'?TM.dur[TM.phase]*60:TM.kind==='cd'?TM.cdTotal:
 const tLeft=()=>TM.kind==='pomo'?TM.remaining:TM.kind==='cd'?TM.cdLeft:TM.sw;
 const tProg=()=>TM.kind==='sw'?(TM.sw%3600)/3600:1-tLeft()/tTotal();
 const tText=()=>TM.kind==='sw'?hms(TM.sw):mmss(tLeft());
-function logFocus(min,sub){if(min<1)return;const e=nowH(),s=Math.max(0,e-min/60),a=findTask(S.active);(S.focus=S.focus||[]).push({id:uid(),d:today(),s,e,sub,...(a?{t:a.t.t,tid:a.t.id}:{})});persist()}
+/* at: the moment the session ended (ms). A timer that ran out while the app was closed is saved at its real end time, not when the app is opened again */
+const LATE=[];
+function logFocus(min,sub,at){
+ if(min<1)return;
+ const now=Date.now(),late=!!at&&now-at>5000,D=new Date(at||now),e=D.getHours()+D.getMinutes()/60,s=e-min/60,a=findTask(S.active),x=a?{t:a.t.t,tid:a.t.id}:{},add=[];
+ if(s<0){const Y=new Date(D);Y.setDate(Y.getDate()-1);add.push({id:uid(),d:iso(Y),s:Math.max(0,24+s),e:24,sub,...x})}   // ran past midnight: each day gets its part
+ if(e>0)add.push({id:uid(),d:iso(D),s:Math.max(0,s),e,sub,...x});
+ (S.focus=S.focus||[]).push(...add);
+ /* a late save must not look newer than edits made on another device since then */
+ if(late){LATE.push(...add);S.at=Math.max(S.at,at);saveLocal();queuePush()}else persist();
+}
+function addLate(){const L=LATE.splice(0).filter(f=>!S.focus.some(o=>o.id===f.id));if(L.length){S.focus.push(...L);S.at=Date.now()}}
 /* seconds of focus done in the current session, and how much of it is already on the timeline */
 function tElapsed(){return TM.kind==='pomo'?(TM.phase==='work'?Math.max(0,TM.dur.work*60-TM.remaining):0):TM.kind==='cd'?Math.max(0,TM.cdTotal-TM.cdLeft):TM.sw}
-function flushFocus(final){const el=tElapsed(),d=el-(TM.logged||0);let min=0;if(d>=60){const a=findTask(S.active);min=d/60;logFocus(min,subOf(a&&a.t));TM.logged=el}if(final)TM.logged=0;saveTM();return min}
+function flushFocus(final,at){const el=tElapsed(),d=el-(TM.logged||0);let min=0;if(d>=60){const a=findTask(S.active);min=d/60;logFocus(min,subOf(a&&a.t),at);TM.logged=el}if(final)TM.logged=0;saveTM();return min}
 function savedMsg(min){return min>=1?`Saved ${hmin(Math.round(min))} to your timeline`:''}
-function advancePhase(completed){
- if(TM.kind!=='pomo'){TM.running=false;return}
- if(TM.phase==='work'){flushFocus(true);TM.phase=TM.round>=TM.rounds?'long':'short'}
+function advancePhase(completed,at){
+ if(TM.kind!=='pomo'){tStop();return}
+ if(TM.phase==='work'){flushFocus(true,at);TM.phase=TM.round>=TM.rounds?'long':'short'}
  else{TM.round=TM.phase==='long'?1:Math.min(TM.rounds,TM.round+1);TM.phase='work'}
- TM.remaining=TM.dur[TM.phase]*60;TM.running=TM.phase==='work'?false:TM.auto;
+ TM.remaining=TM.dur[TM.phase]*60;
+ if(TM.phase!=='work'&&TM.auto)tStart(at||Date.now());else tStop();
+}
+/* a running timer stores the wall-clock time it ends at (endAt) or, for the stopwatch, when it started (swStart).
+   The time left is always worked out from the clock, so it finishes on time even if the app was closed or the phone slept. */
+function tStart(at){
+ const now=at||Date.now();TM.running=true;TM.last=0;
+ if(TM.kind==='sw'){TM.swStart=now-TM.sw*1000;TM.endAt=0}
+ else{TM.endAt=now+(TM.kind==='pomo'?TM.remaining:TM.cdLeft)*1000;TM.swStart=0}
+ tNotify();saveTM();
+}
+function tStop(){TM.running=false;TM.endAt=0;TM.swStart=0;TM.last=0;tNotify();saveTM()}
+/* phone: a notification at the end time, so you hear it even when Eira is closed.
+   7001 focus end, 7002 break end, 7003 countdown end. One that is already due is never cancelled: it may be about to show */
+function tNotify(){
+ const N=window.EiraNative;if(!N||!N.isNative||!N.syncTimer)return;
+ const list=[],brk=at=>({id:7002,at,title:'Break over',body:'Ready for the next round?'});
+ if(TM.running&&TM.endAt){
+  if(TM.kind==='cd')list.push({id:7003,at:TM.endAt,title:'Time is up',body:'Your countdown is done. Session saved.'});
+  else if(TM.phase!=='work')list.push(brk(TM.endAt));
+  else{const nx=TM.round>=TM.rounds?'long':'short';
+   list.push({id:7001,at:TM.endAt,title:'Focus done',body:`${nx==='long'?'Long':'Short'} break ${TM.auto?'started':'next'}.`});
+   if(TM.auto)list.push(brk(TM.endAt+TM.dur[nx]*60000))}
+ }
+ const now=Date.now(),old=TM.notes||[],same=(a,b)=>a.id===b.id&&a.at===b.at;
+ const cancel=old.filter(o=>o.at>now&&!list.some(n=>same(n,o))).map(o=>o.id),add=list.filter(n=>n.at>now&&!old.some(o=>same(n,o)));
+ TM.notes=list.map(({id,at})=>({id,at}));
+ if(cancel.length||add.length)N.syncTimer(cancel,add);
 }
 
 /* ======================= check-in draft ======================= */
@@ -1408,11 +1465,11 @@ class OS{
   const subs={};blocks.forEach(b=>subs[b.sub]=(subs[b.sub]||0)+(b.e-b.s));
   const fmtV=v=>v?(v>=10?Math.round(v)+'h':(+v.toFixed(1))+'h'):'';
   return `${this.head('Focus','Time is saved when you pause, reset, skip or finish the timer.',`<div class="row" style="gap:8px"><button class="pill pc-only" data-act="goMode" data-k="focus">${ic('timer',16)} Timer</button><button class="pill ghost" data-act="modal" data-k="log">${ic('plus',16)} Log time</button></div>`)}
-  <div class="g g21">
-   <div class="card c-pink" style="padding:28px 22px">${timerHTML()}</div>
-   <div class="card"><div class="ch"><h3>Your focus</h3><select class="inp" style="width:auto;padding:8px 32px 8px 12px;font-size:13.5px;font-weight:600" data-ch="range" aria-label="Range">${['Today','Week','Month','3M','6M','1Y','All'].map(k=>`<option value="${k}" ${u.range===k?'selected':''}>${{Today:'Today',Week:'Last 7 days',Month:'Last 30 days','3M':'3 months','6M':'6 months','1Y':'1 year',All:'All time'}[k]}</option>`).join('')}</select></div>
+  <div class="g g-focus">
+   <div class="card c-pink f-timer">${timerHTML()}</div>
+   <div class="card f-stats"><div class="ch"><h3>Your focus</h3><select class="inp" style="width:auto;padding:8px 32px 8px 12px;font-size:13.5px;font-weight:600" data-ch="range" aria-label="Range">${['Today','Week','Month','3M','6M','1Y','All'].map(k=>`<option value="${k}" ${u.range===k?'selected':''}>${{Today:'Today',Week:'Last 7 days',Month:'Last 30 days','3M':'3 months','6M':'6 months','1Y':'1 year',All:'All time'}[k]}</option>`).join('')}</select></div>
     <div class="statrow" style="margin-top:0">${[['Total',hmin(R.total)],['Daily average',u.range==='Today'?'–':hmin(R.avg)],['Streak',R.streak+(R.streak===1?' day':' days')],['Peak hour',R.peak===null?'–':fmtH(R.peak).replace(':00','')]].map(([l,v])=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('')}</div>
-    ${vbars(R.labels,R.vals,R.vals.length-1,'#E4DAC8',fmtV,150)}</div>
+    ${fbars(R.labels,R.vals,R.vals.length-1,fmtV)}</div>
   </div>
   <div class="card"><div class="ch"><h3>Day timeline</h3>${this.dateNav('tlDay',u.tlDay,today())}</div>
    <div class="row" style="gap:26px;flex-wrap:wrap;margin-bottom:6px"><div class="stat"><div class="v">${hmin(tot*60)}</div><div class="l">focused</div></div><div class="stat"><div class="v">${blocks.length}</div><div class="l">sessions</div></div></div>
@@ -2111,17 +2168,17 @@ class OS{
    case 'mixPlay':if(AUD.playing)audioStop();else if(!audioStart())return this.toast('Sound is not supported in this browser');return R();
    case 'mixPreset':Object.assign(S.mixer,JSON.parse(b.dataset.v));if(!AUD.playing)audioStart();audioLevels();return C();
    case 'flipToggle':S.settings.flip=!S.settings.flip;return C();
-   case 'tKind':{stepTimer();const m=flushFocus(true);TM.kind=k;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
-   case 'tPhase':{stepTimer();const m=flushFocus(true);TM.phase=k;TM.remaining=TM.dur[k]*60;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
-   case 'tPlay':{stepTimer();const wasOn=TM.running;const m=wasOn?flushFocus(false):0;TM.running=!TM.running;TM.last=TM.running?Date.now():0;saveTM();if(m)setTimeout(()=>this.toast(savedMsg(m)),0)}if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
-   case 'tReset':{stepTimer();const m=flushFocus(true);if(TM.kind==='pomo')TM.remaining=TM.dur[TM.phase]*60;if(TM.kind==='cd')TM.cdLeft=TM.cdTotal;if(TM.kind==='sw')TM.sw=0;TM.running=false;R();if(m)this.toast(savedMsg(m));return}
+   case 'tKind':{stepTimer();const m=flushFocus(true);tStop();TM.kind=k;R();if(m)this.toast(savedMsg(m));return}
+   case 'tPhase':{stepTimer();const m=flushFocus(true);tStop();TM.phase=k;TM.remaining=TM.dur[k]*60;R();if(m)this.toast(savedMsg(m));return}
+   case 'tPlay':{stepTimer();const wasOn=TM.running;const m=wasOn?flushFocus(false):0;if(wasOn)tStop();else tStart();if(m)setTimeout(()=>this.toast(savedMsg(m)),0)}if(TM.running&&!AUD.ctx){try{const AC=window.AudioContext||window.webkitAudioContext;AUD.ctx=new AC()}catch(_){}}return R();
+   case 'tReset':{stepTimer();const m=flushFocus(true);if(TM.kind==='pomo')TM.remaining=TM.dur[TM.phase]*60;if(TM.kind==='cd')TM.cdLeft=TM.cdTotal;if(TM.kind==='sw')TM.sw=0;tStop();R();if(m)this.toast(savedMsg(m));return}
    case 'tSkip':{stepTimer();const work=TM.kind==='pomo'&&TM.phase==='work',el=tElapsed()-(TM.logged||0);advancePhase(false);R();if(work&&el>=60)this.toast(savedMsg(el/60));return}
-   case 'tSave':{stepTimer();const before=TM.logged||0;if(TM.sw-before<60&&!before)return this.toast('Run it for at least a minute first');const m=flushFocus(true);TM.sw=0;TM.running=false;R();return this.toast(m?savedMsg(m):'Saved to your timeline')}
+   case 'tSave':{stepTimer();const before=TM.logged||0;if(TM.sw-before<60&&!before)return this.toast('Run it for at least a minute first');const m=flushFocus(true);TM.sw=0;tStop();R();return this.toast(m?savedMsg(m):'Saved to your timeline')}
    case 'tVis':TM.visual=k;return R();
    case 'tAuto':TM.auto=!TM.auto;return R();
-   case 'tDur':TM.dur[k]=Math.min(120,Math.max(5,TM.dur[k]+ +b.dataset.d));if(TM.phase===k&&!TM.running)TM.remaining=TM.dur[k]*60;return R();
+   case 'tDur':{stepTimer();const o=TM.dur[k],n=Math.min(120,Math.max(5,o+ +b.dataset.d));if(TM.running&&TM.kind==='pomo'&&TM.phase===k){const left=TM.remaining+(n-o)*60;if(left<=0)return;TM.dur[k]=n;TM.remaining=left;tStart();return R()}TM.dur[k]=n;}if(TM.phase===k&&!TM.running)TM.remaining=TM.dur[k]*60;return R();
    case 'tRounds':TM.rounds=Math.min(8,Math.max(1,TM.rounds+ +b.dataset.d));TM.round=Math.min(TM.round,TM.rounds);return R();
-   case 'cdSet':TM.cdTotal=TM.cdLeft=+b.dataset.m*60;TM.running=false;return R();
+   case 'cdSet':TM.cdTotal=TM.cdLeft=+b.dataset.m*60;tStop();return R();
    case 'tlDay':{const n=addDays(u.tlDay,+b.dataset.d);if(n<=T)u.tlDay=n;return R()}
    case 'toggleTask':{const x=findTask(b.dataset.id);if(x){x.t.done=!x.t.done;if(x.t.done&&S.active===x.t.id){const nx=(S.tasks[T]||[]).find(y=>!y.done);S.active=nx?nx.id:null}}return C()}
    case 'toggleSubs':{const x=findTask(b.dataset.id);if(x)x.t.open=!x.t.open;return C()}
@@ -2129,7 +2186,7 @@ class OS{
    case 'delTask':{const x=findTask(b.dataset.id);if(!x)return;const l=S.tasks[x.d];const i=l.indexOf(x.t);l.splice(i,1);S.lastTask={d:x.d,t:x.t,i};C();return this.toast('Task deleted','undoTask')}
    case 'undoTask':if(S.lastTask){(S.tasks[S.lastTask.d]=S.tasks[S.lastTask.d]||[]).splice(S.lastTask.i,0,S.lastTask.t);S.lastTask=null;C()}return;
    case 'moveToday':{const x=findTask(b.dataset.id);if(!x)return;S.tasks[x.d].splice(S.tasks[x.d].indexOf(x.t),1);x.t.carried=true;(S.tasks[T]=S.tasks[T]||[]).push(x.t);C();return this.toast('Moved to today')}
-   case 'focusTask':stepTimer();flushFocus(true);S.active=b.dataset.id;TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;TM.running=true;TM.last=Date.now();saveTM();persist();return this.go('home',{mode:'focus'});
+   case 'focusTask':stepTimer();flushFocus(true);S.active=b.dataset.id;tStop();TM.kind='pomo';TM.phase='work';TM.remaining=TM.dur.work*60;tStart();persist();return this.go('home',{mode:'focus'});
    case 'taskDay':u.taskDay=addDays(u.taskDay,+b.dataset.d);return R();
    case 'taskSet':u.taskDay=b.dataset.d;return R();
    case 'ntTop':u.nt.pri=u.nt.pri==='top'?'normal':'top';return R();
@@ -2324,8 +2381,8 @@ function timerHTML(){
  const t=TM,act=findTask(S.active);let rd='';for(let i=1;i<=t.rounds;i++)rd+=`<i class="${i<t.round||(i===t.round&&t.phase!=='work')?'f':''}"></i>`;
  return `<div class="timer">
   <div class="seg wh" role="tablist">${[['pomo','Pomodoro'],['cd','Countdown'],['sw','Stopwatch']].map(([k,l])=>`<button class="${t.kind===k?'on':''}" data-act="tKind" data-k="${k}">${l}</button>`).join('')}</div>
-  ${t.kind==='pomo'?`<div class="chips" style="justify-content:center">${[['work','Focus'],['short','Short break'],['long','Long break']].map(([k,l])=>`<button class="chip ${t.phase===k?'on':''}" data-act="tPhase" data-k="${k}">${l}</button>`).join('')}</div>`:''}
-  ${t.kind==='cd'?`<div class="chips" style="justify-content:center">${[15,30,45,60,90].map(m=>`<button class="chip ${t.cdTotal===m*60?'on':''}" data-act="cdSet" data-m="${m}">${m} min</button>`).join('')}</div>`:''}
+  ${t.kind==='pomo'?`<div class="t-opts">${[['work','Focus'],['short','Short break'],['long','Long break']].map(([k,l])=>`<button class="${t.phase===k?'on':''}" aria-pressed="${t.phase===k}" data-act="tPhase" data-k="${k}" aria-label="${l}, ${t.dur[k]} minutes"><span>${l.replace(' break','<span class="hide-m"> break</span>')}</span><small>${t.dur[k]}m</small></button>`).join('')}</div>`:''}
+  ${t.kind==='cd'?`<div class="t-opts">${[15,30,45,60,90].map(m=>`<button class="${t.cdTotal===m*60?'on':''}" aria-pressed="${t.cdTotal===m*60}" data-act="cdSet" data-m="${m}" aria-label="${m} minutes">${m}m</button>`).join('')}</div>`:''}
   <div data-tvis>${tVisual()}</div>
   <div class="t-time" data-timer>${tText()}</div>
   <div style="font-size:14px;opacity:.85">${act&&!act.t.done?`On: <b>${esc(act.t.t)}</b>`:'No task picked. Start one from Tasks.'}</div>
@@ -2339,6 +2396,11 @@ function timerHTML(){
  </div>`;
 }
 function smoothPath(pts){if(pts.length<2)return '';let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=0;i<pts.length-1;i++){const p0=pts[i-1]||pts[i],p1=pts[i],p2=pts[i+1],p3=pts[i+2]||p2;d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
+/* focus card chart: plain HTML so it stretches to the card's height without the text growing */
+function fbars(labels,vals,hi,fmt){
+ const max=Math.max(...vals,0.0001)*1.12,few=labels.length<=8;
+ return `<div class="fbars" role="img" aria-label="Focus hours" style="gap:${labels.length>12?2:6}px">${labels.map((lb,i)=>{const v=vals[i];return `<div class="fb${i===hi?' hi':''}"><div class="fb-track"><span class="fb-v">${(i===hi||few)&&v?fmt(v):''}</span><i style="height:${v?Math.max(2,v/max*100):0}%"></i></div><span class="fb-l">${lb||''}</span></div>`}).join('')}</div>`;
+}
 function vbars(labels,vals,hi,color,fmt,h=150){
  const W=420,H=h,t=22,bt=24,max=Math.max(...vals,0.0001)*1.18,bw=(W-10)/labels.length;let s='';
  labels.forEach((lb,i)=>{const v=vals[i],bh=(H-t-bt)*v/max,x=5+i*bw+bw*.18,w=bw*.64;
@@ -2355,19 +2417,24 @@ function renderAll(){instances.forEach(i=>i.render())}
 let PULSE_RT;window.addEventListener('resize',()=>{clearTimeout(PULSE_RT);PULSE_RT=setTimeout(()=>instances.forEach(i=>i.el.querySelectorAll('[data-pulsewrap]').forEach(w=>w.innerHTML=i.pulseChart())),150)});
 let lastDay=today();
 function stepTimer(){
- let rr=false,msg='';
- if(!TM.running){TM.last=0;return false}
- const now=Date.now();if(!TM.last){TM.last=now;return false}
- let sec=Math.floor((now-TM.last)/1000);if(sec<=0)return false;TM.last+=sec*1000;
- while(sec>0&&TM.running){
-  if(TM.kind==='pomo'){const d=Math.min(sec,TM.remaining);TM.remaining-=d;sec-=d;
-   if(TM.remaining<=0){const wasWork=TM.phase==='work';advancePhase(true);rr=true;msg=wasWork?`Nice. ${TM.phase==='long'?'Long':'Short'} break${TM.running?' started':''}.`:'Break over. Ready for the next round?'}}
-  else if(TM.kind==='cd'){const d=Math.min(sec,TM.cdLeft);TM.cdLeft-=d;sec-=d;
-   if(TM.cdLeft<=0){flushFocus(true);TM.cdLeft=TM.cdTotal;TM.running=false;rr=true;msg='Time is up. Session saved.'}}
-  else{TM.sw+=sec;sec=0}
+ let rr=false,msg='',endedAt=0;
+ if(!TM.running)return false;
+ const now=Date.now();
+ /* state saved by an older version: it counted ticks from TM.last */
+ if(TM.kind==='sw'?!TM.swStart:!TM.endAt)tStart(TM.last||now);
+ for(let guard=0;TM.running&&guard<50;guard++){
+  if(TM.kind==='sw'){TM.sw=Math.max(0,Math.floor((now-TM.swStart)/1000));break}
+  const left=Math.max(0,Math.ceil((TM.endAt-now)/1000));
+  if(left>0){if(TM.kind==='pomo')TM.remaining=left;else TM.cdLeft=left;break}
+  const at=TM.endAt;endedAt=at;rr=true;
+  if(TM.kind==='pomo'){TM.remaining=0;const wasWork=TM.phase==='work';advancePhase(true,at);msg=wasWork?`Nice. ${TM.phase==='long'?'Long':'Short'} break${TM.running?' started':''}.`:'Break over. Ready for the next round?'}
+  else{TM.cdLeft=0;flushFocus(true,at);TM.cdLeft=TM.cdTotal;tStop();msg='Time is up. Session saved.'}
  }
- if(!TM.running)TM.last=0;
- if(msg){chime();instances.forEach(i=>i.toast(msg))}
+ if(msg){
+  const late=now-endedAt>5000;
+  if(late)msg=`Finished at ${fmtTime(new Date(endedAt))}. `+msg;else chime();
+  if(instances.length)instances.forEach(i=>i.toast(msg));else setTimeout(()=>instances.forEach(i=>i.toast(msg)),800);
+ }
  return rr;
 }
 setInterval(()=>{
@@ -2379,6 +2446,8 @@ setInterval(()=>{
  document.querySelectorAll('[data-sbclock]').forEach(e=>e.textContent=`${n.getHours()%12||12}:${pad(n.getMinutes())}`);
 },1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){stepTimer();saveTM();renderAll()}else saveTM()});
+/* wake exactly at the end time too, instead of waiting for the next tick */
+let TM_WAKE=0;setInterval(()=>{const e=TM.running&&TM.endAt;if(e&&e!==TM_WAKE){TM_WAKE=e;const ms=e-Date.now();if(ms>0&&ms<2**31)setTimeout(()=>{if(stepTimer()){saveTM();renderAll()}},ms+30)}},1000);
 window.addEventListener('online',renderAll);window.addEventListener('offline',renderAll);
 
 /* ======================= phone features: reminder, updates, share, back button ======================= */
@@ -2414,12 +2483,13 @@ function onBack(){
 }
 
 /* ======================= start ======================= */
+try{stepTimer();saveTM()}catch(_){}
 instances.push(new OS(document.getElementById('os')));
 if(window.EiraOnb)EiraOnb.init({google:onbGoogle,local:onbLocal});
 syncInit();renderAll();
 if(window.EiraOnb&&!onbSeen()&&!googleGate()&&!EiraOnb.isOpen)EiraOnb.open(0);
 window.addEventListener('eirashare',takeShare);setTimeout(takeShare,300);
-if(IS_NATIVE){EiraNative.onBack(onBack);EiraNative.onResume(()=>{renderAll();checkUpdate(false)})}
+if(IS_NATIVE){EiraNative.onBack(onBack);EiraNative.onResume(()=>{stepTimer();saveTM();renderAll();checkUpdate(false)})}
 setTimeout(scheduleReminder,2500);
 setTimeout(()=>checkUpdate(false),4000);
 window.INSTALL_EVT=null;
