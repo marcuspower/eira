@@ -895,11 +895,15 @@ h1{letter-spacing:-.03em}
 <script src="vendor/eira-native.js"></script>
 <script src="onboarding.js"></script>
 <script src="schedule.js"></script>
+<script src="headquarters.js"></script>
+<script src="books.js"></script>
 <script>
 /* ======================= icons ======================= */
 const P=d=>`<path d="${d}"/>`;
 const ICONS={
+ books:P('M4 4.500h4.500V20H4zM8.500 7.500H13V20H8.500zM14.300 7.300l3.900-1 3.500 12.600-3.900 1z'),mark:P('M6.500 4h11v16.500L12 16.500l-5.500 4z'),dots:'<circle cx="12" cy="5.500" r=".9"/><circle cx="12" cy="12" r=".9"/><circle cx="12" cy="18.500" r=".9"/>',lines:P('M4 7h16M4 12h16M4 17h10'),aa:P('M3 18 8 6l5 12M4.700 14h6.600M20.500 11.500v6.500M20.500 14.750a2.900 3.250 0 1 1-5.800 0 2.900 3.250 0 0 1 5.800 0z'),
  home:P("M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"),
+ hq:P("M4 20V7a2 2 0 0 1 2-2h4l2 2.5h6a2 2 0 0 1 2 2V20zM9 14.5h6"),
  timer:'<circle cx="12" cy="13.5" r="7.5"/>'+P("M12 10v3.5l2.5 1.8M9.5 2.5h5"),
  todo:P("M10 6h10M10 12h10M10 18h10M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M4.5 18h1.5"),
  flame:P("M12 3c1 3 5.5 5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4.3 2.6-5.4.5 2 1.4 3 2.4 3 0-3-1.5-5 .5-8.1z"),
@@ -1333,23 +1337,24 @@ function openCheckin(forced){if(CI.open)return;CI.open=true;CI.forced=!!forced;C
 
 /* ======================= the app ======================= */
 let SIDE_MINI=false;
-const PAGES=[{k:'home',l:'Today',i:'home'},{k:'focus',l:'Focus',i:'timer'},{k:'stats',l:'Stats',i:'bars'},{k:'tasks',l:'Tasks',i:'todo'},{k:'schedule',l:'Schedule',i:'clock'},{k:'habits',l:'Habits',i:'flame'},{k:'journal',l:'Journal',i:'book'},{k:'money',l:'Money',i:'wallet'},{k:'ai',l:'Ask Eira',i:'spark'},{k:'settings',l:'Settings',i:'gear'}];
+const PAGES=[{k:'home',l:'Headquarters',i:'hq'},{k:'focus',l:'Focus',i:'timer'},{k:'stats',l:'Stats',i:'bars'},{k:'tasks',l:'Tasks',i:'todo'},{k:'schedule',l:'Schedule',i:'clock'},{k:'habits',l:'Habits',i:'flame'},{k:'journal',l:'Journal',i:'book'},{k:'books',l:'Books',i:'books'},{k:'money',l:'Money',i:'wallet'},{k:'ai',l:'Ask Eira',i:'spark'},{k:'settings',l:'Settings',i:'gear'}];
 const instances=[];
 class OS{
  constructor(el){
   this.el=el;
-  this.ui={page:'home',mode:'home',panel:'tasks',modal:null,mTab:'overview',kAmt:'',kCat:'Gym food',kBiz:false,kNote:'',kDate:today(),kAcc:'Union',kq:'',kAll:false,month:mKey(today()),range:'Week',tlDay:today(),taskDay:today(),jDay:today(),habitSel:null,setMode:'home',pulseI:5,qi:0,
+  this.ui={page:'home',mode:'home',panel:'tasks',modal:null,mTab:'overview',kAmt:'',kCat:'Gym food',kBiz:false,kNote:'',kDate:today(),kAcc:'Union',kq:'',kAll:false,month:mKey(today()),range:'Week',tlDay:today(),taskDay:today(),jDay:today(),habitSel:null,setMode:'focus',pulseI:5,qi:0,
    nt:{t:'',pri:'normal',est:30,tag:'study'},hd:{n:'',icon:'drop',color:'blue',type:'binary',target:8,unit:'glasses'},log:{sub:'Study',dur:45,start:'',day:today()},tr:{from:'Union',to:'Cash',amt:''},inc:{amt:'',note:'',acc:'Union'},q:'',ai:'',jPlan:'',paste:'',parsed:null,scan:null,scanBusy:false,confirm:null,budDraft:null,subIn:{},rf:{kind:'mistake',text:''},rfFilter:'all',jTab:'day'};
   ['click','input','change','keydown','paste'].forEach(ev=>el.addEventListener(ev,e=>this[ev](e)));
   el.addEventListener('mouseover',e=>{const p=e.target.closest('[data-pulse]');if(p&&+p.dataset.pulse!==this.ui.pulseI){this.ui.pulseI=+p.dataset.pulse;this.el.querySelectorAll('[data-pulsewrap]').forEach(w=>w.innerHTML=this.pulseChart())}});
-  this.jumpTop=true;this.render();
+  EiraHQ.init(this);this.jumpTop=true;this.render();
  }
  render(){
-  const f=document.activeElement&&this.el.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.in:null;
+  const f=document.activeElement&&this.el.contains(document.activeElement)&&document.activeElement.dataset?document.activeElement.dataset.in:null,at=f&&f.startsWith('hq:')?document.activeElement.selectionStart:null;
   const m=this.el.querySelector('.main'),st=m?m.scrollTop:0;
   const ci=this.el.querySelector('.ci-scroll'),cst=ci?ci.scrollTop:0;
   const md=this.el.querySelector('.modal'),mst=md?md.scrollTop:0;
   this.el.innerHTML=this.layout();
+  if(this.ui.page==='books')EiraBooks.mount(this);
   const m2=this.el.querySelector('.main');if(m2)m2.scrollTop=this.jumpTop?0:st;this.jumpTop=false;
   if(m2&&this.ui.page==='ai'&&AI.scroll){m2.scrollTop=m2.scrollHeight;AI.scroll=false}
   const c2=this.el.querySelector('.ci-scroll');if(c2)c2.scrollTop=cst;
@@ -1357,14 +1362,14 @@ class OS{
   this.el.querySelectorAll('[data-pulsewrap]').forEach(w=>{const n=this.pulseChart();if(w.innerHTML!==n)w.innerHTML=n});
   this.fitPage();
   if(window.EiraSchedule){if(this.ui.page==='schedule')EiraSchedule.mount(this);else EiraSchedule.close()}
-  if(f){const el=this.el.querySelector(`[data-in="${f}"]`);if(el){el.focus();if(el.setSelectionRange&&el.type!=='date'&&el.type!=='time'&&el.type!=='range')try{el.setSelectionRange(el.value.length,el.value.length)}catch(_){}}}
+  if(f){const el=this.el.querySelector(`[data-in="${f}"]`);if(el){el.focus();if(el.setSelectionRange&&el.type!=='date'&&el.type!=='time'&&el.type!=='range')try{const n=at===null?el.value.length:Math.min(at,el.value.length);el.setSelectionRange(n,n)}catch(_){}}}
   paintSync();
  }
  /* PC only: shrink a page a little so it fits on one screen (phone never runs this) */
  fitPage(){
   const m=this.el.querySelector('.main'),w=m&&m.querySelector(':scope>.wrap');if(!w)return;
   w.style.zoom='';w.style.maxWidth='';
-  if(this.el.clientWidth<961||this.ui.page==='ai'||this.ui.page==='schedule'||this.ui.page==='stats')return;
+  if(this.el.clientWidth<961||this.ui.page==='ai'||this.ui.page==='schedule'||this.ui.page==='stats'||this.ui.page==='books')return;
   /* Kharcha's entry list is long: let it scroll at full size instead of shrinking */
   if(this.ui.page==='money'&&this.ui.mTab==='kharcha')return;
   const cs=getComputedStyle(m),other=[...m.children].filter(c=>c!==w&&c.offsetHeight).reduce((x,c)=>x+c.offsetHeight+parseFloat(getComputedStyle(c).marginTop||0)+parseFloat(getComputedStyle(c).marginBottom||0),0);
@@ -1375,7 +1380,7 @@ class OS{
  toast(msg,undo){clearTimeout(this.tt);const box=this.el.querySelector('[data-toast]');if(!box)return;
   box.innerHTML=`<div class="toast" role="status"><span>${esc(msg)}</span>${undo?`<button data-act="${undo}">Undo</button>`:''}</div>`;
   this.tt=setTimeout(()=>{const b=this.el.querySelector('[data-toast]');if(b)b.innerHTML=''},3400)}
- go(p,extra){Object.assign(this.ui,{page:p,modal:null},extra||{});if(p!=='home'&&this.ui.mode==='ambient')this.ui.mode='home';this.jumpTop=true;renderAll()}
+ go(p,extra){this.ui.hqF=null;Object.assign(this.ui,{page:p,modal:null},extra||{});if(p!=='home'&&this.ui.mode==='ambient')this.ui.mode='home';this.jumpTop=true;renderAll()}
  tick(){
   const r=this.el;
   r.querySelectorAll('[data-clock]').forEach(e=>{const n=clockHTML();if(e.innerHTML!==n){if(S.settings.flip){const old=[...e.querySelectorAll('.tile')].map(x=>x.textContent);e.innerHTML=n;e.querySelectorAll('.tile').forEach((x,i)=>{if(old[i]!==undefined&&old[i]!==x.textContent)x.classList.add('tick')})}else e.innerHTML=n}});
@@ -1414,10 +1419,10 @@ class OS{
     <button class="rbtn lt" data-act="modal" data-k="search" aria-label="Search" title="Search">${ic('search',18)}</button>
     <button class="rbtn lt hide-m" data-act="go" data-k="ai" aria-label="Ask Eira" title="Ask Eira">${ic('spark',18)}</button>
     <button class="rbtn hide-m" data-act="modal" data-k="quick" aria-label="Add" title="Add">${ic('plus',19)}</button></div></div>`;
-  const tabs=[['home','Today','home'],['tasks','Tasks','todo'],null,['ai','Eira','spark'],['more','More','grid']];
+  const tabs=[['home','HQ','hq'],['tasks','Tasks','todo'],null,['ai','Eira','spark'],['more','More','grid']];
   const tabbar=`<nav class="tabbar" aria-label="Tabs">${tabs.map(t=>t?`<button class="${(t[0]===pg||(t[0]==='more'&&!['home','tasks','ai'].includes(pg)))?'on':''}" data-act="${t[0]==='more'?'modal':'go'}" data-k="${t[0]}">${ic(t[2],22)}${t[1]}</button>`:`<button class="fab" data-act="modal" data-k="quick" aria-label="Add">${ic('plus',26)}</button>`).join('')}</nav>`;
   if(u.big&&!(pg==='home'&&u.mode==='focus'))u.big=false;
-  return `<div class="app ${SIDE_MINI?'side-mini':''} ${pg==='home'?'home':''} ${u.big?'big':''}">${side}<main class="main">${top}${UPD?`<div class="carry" style="background:var(--blue);color:var(--ink);margin:0 auto 14px;width:100%;max-width:1040px"><p><b>Eira ${esc(UPD.version)} is ready.</b> Download it, then tap the file to install. Your data stays.</p><button class="pill sm" data-act="getUpdate">${ic('download',14)} Download</button></div>`:''}${pg==='home'&&S.example?`<div class="carry" style="background:var(--yellow);color:var(--ink);margin:0 auto 14px;width:100%"><p><b>This is sample data</b> so you can see how Eira looks. Clear it to start with your own.</p><button class="pill sm" data-act="freshDo">Start fresh</button></div>`:''}${pg==='home'?this.p_home():`<div class="wrap ${pg==='ai'?'chat':''} ${(pg==='schedule'||pg==='stats')?'full':''} ${this.jumpTop?'enter':''}">${this['p_'+pg]()}</div>`}</main>${tabbar}
+  return `<div class="app ${SIDE_MINI?'side-mini':''} ${pg==='home'?'home':''} ${u.big?'big':''}">${side}<main class="main">${top}${UPD?`<div class="carry" style="background:var(--blue);color:var(--ink);margin:0 auto 14px;width:100%;max-width:1040px"><p><b>Eira ${esc(UPD.version)} is ready.</b> Download it, then tap the file to install. Your data stays.</p><button class="pill sm" data-act="getUpdate">${ic('download',14)} Download</button></div>`:''}${pg==='home'&&S.example?`<div class="carry" style="background:var(--yellow);color:var(--ink);margin:0 auto 14px;width:100%"><p><b>This is sample data</b> so you can see how Eira looks. Clear it to start with your own.</p><button class="pill sm" data-act="freshDo">Start fresh</button></div>`:''}${pg==='home'?this.p_home():`<div class="wrap ${pg==='ai'?'chat':''} ${['schedule','stats','books'].includes(pg)?'full':''} ${this.jumpTop?'enter':''}">${this['p_'+pg]()}</div>`}</main>${tabbar}
    ${pg==='home'&&u.mode==='ambient'?this.ambient():''}
    ${u.modal?this.modal():(this.shown=null,'')}
    ${CI.open?this.checkin():''}
@@ -1426,17 +1431,11 @@ class OS{
  head(t,sub,acts){return `<header class="ph"><div><h1>${t}</h1>${sub?`<p>${sub}</p>`:''}</div>${acts?`<div class="acts">${acts}</div>`:''}</header>`}
  dateNav(act,d,max){return `<div class="datebar"><button class="rbtn sm lt" data-act="${act}" data-d="-1" aria-label="Previous day">${ic('cl',15)}</button><span class="lbl">${rel(d)}</span><button class="rbtn sm lt" data-act="${act}" data-d="1" aria-label="Next day" ${max&&d>=max?'disabled':''}>${ic('cr',15)}</button></div>`}
 
- /* ---------- TODAY ---------- */
+ /* ---------- HEADQUARTERS (headquarters.js) + the full-size focus timer ---------- */
  p_home(){
-  const u=this.ui,mode=u.mode==='focus'?'focus':'home',dark=isDark(mode),T=today(),L=S.tasks[T]||[],E=eta(),G=goalLeft(),act=findTask(S.active);
+  const u=this.ui,mode='focus',dark=isDark(mode),T=today(),L=S.tasks[T]||[],E=eta();
   const h=new Date().getHours(),greet=(h<5?'Up late':h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(S.profile.name?`, ${esc(S.profile.name)}`:'');
-  const nextT=act&&!act.t.done&&act.d===T?act.t:L.find(t=>!t.done&&t.pri==='top')||L.find(t=>!t.done);
-  const center=mode==='home'?`
-   ${S.settings.showClock?`<div data-clock style="--cs:${S.settings.size/100}">${clockHTML()}</div>`:''}
-   <div class="cv-date">${dayLabel(T).replace(',','')}</div>
-   <h1 class="greet">${greet}</h1>
-   ${nextT?`<div class="next"><span class="t">Next: <b>${esc(nextT.t)}</b> · ${nextT.est} min</span><button class="pill sm" data-act="focusTask" data-id="${nextT.id}">${ic('play',12)} Start focus</button></div>`:`<div class="next"><span class="t">All clear for today.</span><button class="pill sm" data-act="go" data-k="tasks">Plan something</button></div>`}`
-   :timerHTML();
+  if(u.mode!=='focus')return EiraHQ.html(this,greet);
   let panel='';
   if(u.panel==='tasks')panel=`<div class="row" style="justify-content:space-between"><h4>Today</h4><span class="muted" style="font-size:13px;font-weight:600">Done by <b data-eta style="color:var(--ink)">${fmtTime(E.fin)}</b></span></div>
     <div>${L.length?L.map(t=>`<div class="mini ${t.done?'done':''}"><button class="chk sm ${t.done?'on':''}" data-act="toggleTask" data-id="${t.id}" aria-label="Done">${ic('check',11)}</button><span class="t">${esc(t.t)}</span><span class="muted" style="font-size:12px;font-weight:600">${t.est}m</span></div>`).join(''):`<p class="muted" style="font-size:14px">No tasks yet.</p>`}</div>
@@ -1446,10 +1445,10 @@ class OS{
     <div class="chips">${[['Rain study',{rain:70,cafe:0,brown:30}],['Cafe',{rain:0,cafe:75,brown:20}],['Deep focus',{rain:0,cafe:0,brown:80}]].map(([l,v])=>`<button class="chip" data-act="mixPreset" data-v='${JSON.stringify(v)}'>${l}</button>`).join('')}</div>
     ${[['rain','Rain','rain'],['cafe','Cafe','coffee'],['brown','Brown noise','wave']].map(([k,l,i])=>`<div class="mixrow">${ic(i,17)}<span>${l}</span><input type="range" min="0" max="100" value="${S.mixer[k]}" data-in="mix" data-k="${k}" aria-label="${l} volume"></div>`).join('')}
     <p class="muted" style="font-size:12.5px">${AUD.playing?'Playing. Adjust the mix any time.':'Press play to start.'}</p>`;
-  return (mode==='home'?this.dash(nextT,greet):'')+`<section class="canvas ${mode==='home'?'cv-home':''} ${this.jumpTop?'enter':''} ${dark?'dark':''} ${S.settings.bg[mode]==='cream'?'framed':''} ${u.panel?'has-panel':''}" style="${bgStyle(mode)}">
+  return `<section class="canvas ${this.jumpTop?'enter':''} ${dark?'dark':''} ${S.settings.bg[mode]==='cream'?'framed':''} ${u.panel?'has-panel':''}" style="${bgStyle(mode)}">
    ${S.settings.bg[mode]==='cream'?deco('blob','#F5B8DB','width:360px;left:-110px;bottom:-150px;opacity:.45')+deco('star','#F5D867','width:110px;left:6%;top:14%;opacity:.55'):''}
-   <div class="cv-top"><div class="seg ${dark?'':'wh'}" role="tablist" aria-label="Mode">${[['home','Home'],['focus','Focus'],['ambient','Ambient']].map(([k,l])=>`<button class="${u.mode===k?'on':''}" data-act="mode" data-k="${k}">${l}</button>`).join('')}</div></div>
-   <div class="cv-center">${center}</div>${mode==='home'?this.glance():''}
+   <div class="cv-top"><div class="seg ${dark?'':'wh'}" role="tablist" aria-label="Mode">${[['home','HQ'],['focus','Focus'],['ambient','Ambient']].map(([k,l])=>`<button class="${u.mode===k?'on':''}" data-act="mode" data-k="${k}">${l}</button>`).join('')}</div></div>
+   <div class="cv-center">${timerHTML()}</div>
    <div class="dock" aria-label="Tools">${[['tasks','todo','Tasks'],['notes','note','Notes'],['sound','music','Sounds']].map(([k,i,l])=>`<button class="${u.panel===k?'on':''}" data-act="panel" data-k="${k}">${ic(i,16)}${l}</button>`).join('')}<button class="m-only" data-act="mode" data-k="ambient">${ic('expand',16)}Ambient</button><button class="pc-only" data-act="go" data-k="focus">${ic('bars',16)}Stats</button><button class="pc-only fsbtn ${u.big?'on':''}" data-act="big" aria-label="Full screen" title="Full screen">${ic(u.big?'x':'expand',16)}</button></div>
    ${u.panel?`<div class="panel">${panel}</div>`:''}
   </section>`;
@@ -1482,6 +1481,9 @@ class OS{
    :`<div class="empty">No focus sessions on ${rel(u.tlDay).toLowerCase()==='today'?'this day yet':dayLabel(u.tlDay)}. Start the timer or log time you studied away from it.</div>`}
   </div>`;
  }
+
+ /* ---------- BOOKS (books.js) ---------- */
+ p_books(){return '<div data-books></div>'}
 
  /* ---------- STATS ---------- */
  p_stats(){
@@ -1825,93 +1827,6 @@ class OS{
   ${list.length>30&&!u.rfAll?`<button class="pill soft" style="align-self:center" data-act="rfMore">Show all ${list.length}</button>`:''}`
   :`<div class="empty">Nothing logged yet. Pick a type above and write one line. It takes ten seconds and builds a record of how you think.</div>`}`;
  }
- /* ---------- PC dashboard (hidden on phone) ---------- */
- dash(nextT,greet){
-  const T=today(),L=S.tasks[T]||[],dn=L.filter(t=>t.done).length,E=eta(),G=goalLeft(),H=S.habits,hd=H.filter(h=>hDone(h,T)).length;
-  const shape=(k,c,st)=>`<svg class="dshape" viewBox="0 0 100 100" style="${st}" aria-hidden="true">${SHAPES[k](c)}</svg>`;
-  const arrow=`<span class="go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8.5 7H17v8.5"/></svg></span>`;
-  const wk=[...Array(7)].map((_,i)=>addDays(T,i-6)),wl=wk.map(d=>DAYS[parse(d).getDay()].slice(0,1));
-  // today's tasks as bars (height = time, black = done)
-  const emx=Math.max(...L.map(t=>+t.est||0),30),bw=L.length?Math.min(16,150/L.length):16;
-  const bars=L.length?`<svg class="chart" viewBox="0 0 200 74" width="100%" preserveAspectRatio="xMinYMax meet">${L.slice(0,10).map((t,i)=>{const h=Math.max(10,(+t.est||0)/emx*60),x=4+i*(bw+8);return `<rect x="${x}" y="${66-h}" width="${bw}" height="${h}" rx="${bw/2}" fill="${t.done?'#161412':'rgba(255,250,243,.7)'}"/>`}).join('')}<line x1="0" y1="70.5" x2="200" y2="70.5" stroke="#161412" stroke-opacity=".18" stroke-dasharray="2 4"/></svg>`:`<span class="ds" style="margin-top:auto">Nothing planned yet</span>`;
-  // focus hours, last 7 days
-  const fw=focusStats('Week'),fv=fw.vals,fmx=Math.max(...fv,.5),pts=fv.map((v,i)=>[16+i*(368/6),62-v/fmx*48]);
-  const path=smoothPath(pts);
-  const line=`<svg class="chart" viewBox="0 0 400 86" width="100%"><path d="${path} L${pts[6][0]},70 L${pts[0][0]},70 Z" fill="#161412" opacity=".06"/><path d="${path}" fill="none" stroke="#161412" stroke-width="2.4" stroke-linecap="round"/>${pts.map((p,i)=>i===6?`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#FFFAF3" stroke="#161412" stroke-width="2.4"/>`:`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="#161412"/>`).join('')}${wl.map((l,i)=>`<text x="${pts[i][0]}" y="85" font-size="15" font-weight="600" text-anchor="middle" fill="#161412" opacity="${i===6?.9:.5}">${l}</text>`).join('')}</svg>`;
-  const ft=focusStats('Today'),wsum=fv.reduce((x,v)=>x+v,0);
-  // money
-  const mt=monthTotals(mKey(T)),cap=+S.settings.cap||0,left=cap-mt.personal,mp=cap?Math.min(100,mt.personal/cap*100):0;
-  // habits
-  const best=H.map(h=>[h,hStats(h).cur]).sort((x,y)=>y[1]-x[1])[0];
-  // calendar
-  const mk=mKey(T),first=parse(mk+'-01'),off=(first.getDay()+6)%7,dim=daysIn(mk);
-  let cal='';for(let i=0;i<off;i++)cal+='<span></span>';
-  for(let d=1;d<=dim;d++){const ds=`${mk}-${pad(d)}`,has=(S.tasks[ds]||[]).length;cal+=`<span class="${ds===T?'t':''}${has&&ds!==T?' has':''}${ds<T?' past':''}">${d}</span>`}
-  // today's plan: open tasks laid out from now
-  const open=L.filter(t=>!t.done);let at=new Date();at.setSeconds(0,0);at.setMinutes(Math.ceil(at.getMinutes()/5)*5);
-  const tones=['var(--pink)','var(--yellow)','var(--blue)','#DCE3BE'];
-  const plan=open.length?open.slice(0,4).map((t,i)=>{const s=new Date(at);at=new Date(at.getTime()+(+t.est||0)*6e4);return `<div class="it"><span class="tm">${fmtTime(s)}</span><span class="bx" style="background:${tones[i%4]}"><b>${esc(t.t)}</b><small>${t.est} min</small></span></div>`}).join('')+(open.length>4?`<p class="muted" style="font-size:12px;padding-left:70px">+${open.length-4} more</p>`:''):`<p class="muted" style="font-size:13px">All done for today.</p>`;
-  const sub=L.length?(dn===L.length?`All ${L.length} tasks done today.`:`${L.length-dn} of ${L.length} tasks left · about ${hmin(E.left)} of work`):'Nothing planned for today yet';
-  return `<div class="dash ${this.jumpTop?'enter':''}">
-  <div class="d-main">
-   <div class="d-head">
-    <div class="d-hi"><h1>${greet}</h1><p>${sub}</p></div>
-    <div class="d-acts">${TM.running?`<button class="d-timer" data-act="mode" data-k="focus">${ic('timer',14)}<span data-timer>${tText()}</span></button>`:''}
-     <button class="d-search" data-act="modal" data-k="search">${ic('search',16)}<span>Search</span></button>
-     <button class="rbtn lt" data-act="go" data-k="ai" aria-label="Ask Eira" title="Ask Eira">${ic('spark',18)}</button>
-     <button class="rbtn" data-act="modal" data-k="quick" aria-label="Add" title="Add">${ic('plus',19)}</button></div>
-   </div>
-   <div class="d-tabs"><div class="seg" role="tablist" aria-label="Mode">${[['home','Overview'],['focus','Focus'],['ambient','Ambient']].map(([k,l])=>`<button class="${this.ui.mode===k?'on':''}" data-act="mode" data-k="${k}">${l}</button>`).join('')}</div>
-    <span class="d-date">${DAYS[parse(T).getDay()]}, ${parse(T).getDate()} ${MONL[parse(T).getMonth()]}</span></div>
-   <div class="d-grid">
-    <button class="dc y s2" data-act="go" data-k="tasks">${shape('star','#EFCB4C','width:138px;right:-38px;top:-42px')}
-     <span class="dk"><span>Tasks</span>${arrow}</span>
-     <span class="dv">${dn}<small>/${L.length}</small></span><span class="ds">${L.length&&dn<L.length?`Done by ${fmtTime(E.fin)}`:L.length?'All done':'Add your first task'}</span>${bars}</button>
-    <button class="dc p s3" data-act="go" data-k="focus">${shape('heart','#F0A6CF','width:158px;right:-30px;top:-36px')}
-     <span class="dk"><span>Focus this week</span>${arrow}</span>
-     <span class="dv">${hmin(wsum*60)}</span><span class="ds">${hmin(ft.total)} today · ${fw.streak}-day streak</span>${line}</button>
-    <button class="dc o s3" data-act="go" data-k="habits">${shape('tri','#AEBD76','width:150px;right:-20px;bottom:-58px')}
-     <span class="dk"><span>Habits</span>${arrow}</span>
-     <span class="dv">${hd}<small>/${H.length}</small></span>
-     <span class="ds">${best&&best[1]?`${esc(best[0].n)} · ${best[1]}-day streak`:'One day at a time'}</span>
-     <span class="d-hab">${H.slice(0,8).map(h=>`<i class="${hDone(h,T)?'on':''}" title="${esc(h.n)}">${ic(h.icon,16)}</i>`).join('')}</span></button>
-    <button class="dc b s2" data-act="go" data-k="money">${shape('cross','#A2BCE6','width:128px;right:-34px;bottom:-40px')}
-     <span class="dk"><span>Spent this month</span>${arrow}</span>
-     <span class="dv">${inr(mt.personal)}</span>
-     <span class="ds">${cap?(left>=0?`${inr(left)} left of ${inr(cap)}`:`${inr(-left)} over budget`):`${inr(dayTotal(T))} today`}</span>
-     <span class="d-mbar"><i style="width:${mp}%;${left<0?'background:var(--red)':''}"></i></span></button>
-   </div>
-   <div class="d-row">
-    <div class="d-card"><div class="d-ch"><h4>Today's tasks</h4><button class="linkbtn" data-act="go" data-k="tasks">See all</button></div>
-     <div class="d-list">${L.length?L.slice(0,9).map(t=>`<div class="mini ${t.done?'done':''}"><button class="chk sm ${t.done?'on':''}" data-act="toggleTask" data-id="${t.id}" aria-label="Done">${ic('check',11)}</button><span class="t">${esc(t.t)}</span><span class="tag">${esc(t.tag||'')}</span><span class="mn">${t.est}m</span></div>`).join(''):`<p class="muted" style="font-size:14px">No tasks yet.</p>`}</div></div>
-    <div class="d-card d-next">${nextT?`<div class="d-ch"><h4>Up next</h4><span class="tag">${nextT.est} min</span></div>
-     <div class="nt">${esc(nextT.t)}</div>
-     ${(nextT.subs||[]).length?`<div class="subs">${nextT.subs.slice(0,4).map(x=>`<span class="${x.done?'on':''}">${ic('check',11)} ${esc(x.t)}</span>`).join('')}</div>`:''}
-     <button class="pill" style="align-self:flex-start;margin-top:auto" data-act="focusTask" data-id="${nextT.id}">${ic('play',13)} Start focus</button>`
-     :`<div class="d-ch"><h4>Up next</h4></div><div class="nt">All clear for today.</div><button class="pill" style="align-self:flex-start;margin-top:auto" data-act="go" data-k="tasks">Plan something</button>`}</div>
-   </div>
-  </div>
-  <aside class="d-side">
-   <div class="d-clock" data-clock style="--cs:.4">${clockHTML()}</div>
-   <div class="d-sec"><div class="d-ch"><h4>${MONL[first.getMonth()]}</h4><span class="muted" style="font-size:13px;font-weight:600">${first.getFullYear()}</span></div>
-    <div class="d-cal">${['M','T','W','T','F','S','S'].map(x=>`<b>${x}</b>`).join('')}${cal}</div>
-    <button class="pill sm d-addbtn" data-act="modal" data-k="quick">${ic('plus',14)} Add task</button></div>
-   <div class="d-sec grow"><div class="d-ch"><h4>Today's plan</h4><span class="muted" style="font-size:12.5px;font-weight:600">${open.length} left</span></div><div class="d-tl">${plan}</div></div>
-  </aside>
- </div>`;
- }
-
- glance(){
-  const T=today(),L=S.tasks[T]||[],dn=L.filter(t=>t.done).length,mt=monthTotals(mKey(T)),cap=+S.settings.cap||0,left=cap-mt.personal,H=S.habits,hd=H.filter(h=>hDone(h,T)).length,ft=focusStats('Today');
-  const tile=(k,i,l,v,s,p,c)=>`<button class="gl" data-act="go" data-k="${k}"><span class="k">${ic(i,14)}${l}</span><span class="v">${v}</span><span class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></i></span><span class="s">${s}</span></button>`;
-  return `<div class="glance ${this.jumpTop?'enter':''}">
-   ${tile('tasks','todo','Tasks',`${dn}<small> / ${L.length}</small>`,L.length?(dn===L.length?'All done today':`${hmin(eta().left)} of work left`):'Nothing planned yet',L.length?dn/L.length*100:0,'var(--ink)')}
-   ${tile('money','wallet','Money',inr(dayTotal(T)),cap?(left>=0?`${inr(left)} left this month`:`${inr(-left)} over this month`):'spent today',cap?mt.personal/cap*100:0,left<0?'var(--red)':'var(--olive2)')}
-   ${tile('habits','flame','Habits',`${hd}<small> / ${H.length}</small>`,H.length?(hd===H.length?'All done today':`${H.length-hd} to go`):'No habits yet',H.length?hd/H.length*100:0,'var(--olive2)')}
-   ${tile('focus','timer','Focus',hmin(ft.total),`${ft.sessions} ${ft.sessions===1?'session':'sessions'} today`,ft.total/120*100,'var(--pink2)')}
-  </div>`;
- }
-
  /* ---------- SETTINGS ---------- */
  p_settings(){
   const u=this.ui,m=u.setMode,c=S.settings;
@@ -1950,7 +1865,7 @@ class OS{
     </div>
    </div>
    <div class="g">
-    <div class="card"><div class="ch"><h3>Background</h3><div class="seg wh">${[['home','Home'],['focus','Focus'],['ambient','Ambient']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="setMode" data-k="${k}">${l}</button>`).join('')}</div></div>
+    <div class="card"><div class="ch"><h3>Background</h3><div class="seg wh">${[['focus','Focus'],['ambient','Ambient']].map(([k,l])=>`<button class="${m===k?'on':''}" data-act="setMode" data-k="${k}">${l}</button>`).join('')}</div></div>
      <div style="height:130px;border-radius:20px;display:grid;place-items:center;margin-bottom:14px;box-shadow:inset 0 0 0 1.5px var(--line);${bgStyle(m)};color:${isDark(m)?'#F6EEE2':'var(--ink)'}"><div data-clock style="--cs:.45">${clockHTML()}</div></div>
      <div class="row" style="gap:8px;flex-wrap:wrap">${Object.keys(BG).map(k=>`<button style="width:44px;height:44px;border-radius:14px;background:${BG[k]};box-shadow:${c.bg[m]===k?'0 0 0 2.5px var(--cream),0 0 0 5px var(--ink)':'inset 0 0 0 1.5px rgba(22,20,18,.12)'}" data-act="setBg" data-k="${k}" aria-label="${k}"></button>`).join('')}
       ${BGIMG[m]?`<button style="width:44px;height:44px;border-radius:14px;background:url(${BGIMG[m]}) center/cover;box-shadow:${c.bg[m]==='custom'?'0 0 0 2.5px var(--cream),0 0 0 5px var(--ink)':'none'}" data-act="setBg" data-k="custom" aria-label="Your photo"></button>`:''}
@@ -1979,7 +1894,7 @@ class OS{
     <button class="c-white" style="background:var(--white)" data-act="modal" data-k="log">${ic('timer',24)}Log focus time</button>
     <button class="c-white" style="background:var(--white)" data-act="modal" data-k="habit">${ic('flame',24)}New habit</button></div>`;
   if(k==='memory')inner=head('What Eira remembers')+(MEM().length?`<div class="list">${MEM().map(m=>`<div class="rf"><div class="bd"><span class="tm">${dayLabel(m.d)}</span><p style="margin-top:2px">${esc(m.t)}</p></div><button class="ibtn del" data-act="memDel" data-id="${m.id}" aria-label="Forget">${ic('trash',16)}</button></div>`).join('')}</div>`:'<div class="empty">Nothing saved yet.</div>')+'<p class="muted" style="font-size:12.5px;line-height:1.5">Eira uses these in every answer. Say “remember that …” in the chat to add more.</p>';
-  if(k==='more')inner=head('Eira')+`<div class="sheet-grid">${PAGES.filter(p=>!['home','tasks','ai'].includes(p.k)).map((p,i)=>`<button class="c-${['pink','yellow','blue','olive','white','pink','yellow'][i]}" style="${i===4?'background:var(--white)':''}" data-act="go" data-k="${p.k}">${ic(p.i,22)}${p.l}</button>`).join('')}</div><div class="syncdot" style="padding:0"><i></i><span data-sync>Saved on this device</span></div>`;
+  if(k==='more')inner=head('Eira')+`<div class="sheet-grid">${PAGES.filter(p=>!['home','tasks','ai'].includes(p.k)).map((p,i)=>`<button class="c-${['pink','yellow','blue','olive','white','pink','yellow','blue'][i]}" style="${i===4?'background:var(--white)':''}" data-act="go" data-k="${p.k}">${ic(p.i,22)}${p.l}</button>`).join('')}</div><div class="syncdot" style="padding:0"><i></i><span data-sync>Saved on this device</span></div>`;
   if(k==='search'){inner=head('Search')+`<input class="inp" placeholder="Tasks, habits, expenses, journal…" value="${esc(u.q)}" data-in="q" aria-label="Search"><div class="sres" data-sres>${this.searchResults()}</div>`}
   if(k==='taskq'){const n=u.nt;inner=head('New task')+`<form class="g" style="gap:12px" data-form="addTaskQ"><input class="inp" placeholder="What needs doing?" value="${esc(n.t)}" data-in="nt" data-k="t" aria-label="Task">
     <div class="seg wh">${[[today(),'Today'],[addDays(today(),1),'Tomorrow']].map(([d,l])=>`<button type="button" class="${u.taskDay===d?'on':''}" data-act="taskSet" data-d="${d}" data-stay="1">${l}</button>`).join('')}</div>
@@ -2045,6 +1960,7 @@ class OS{
   S.habits.forEach(h=>{if(h.n.toLowerCase().includes(q))out.push(['flame',h.n,'Habit','sHabit',h.id])});
   S.ledger.forEach(e=>{if((e.note+' '+e.cat).toLowerCase().includes(q))out.push(['rupee',`${e.note||e.cat} · ${inr(e.amt)}`,dayLabel(e.d),'sExp',e.d])});
   Object.entries(S.journals).forEach(([d,j])=>{if(j.text.toLowerCase().includes(q))out.push(['book','Journal: '+j.text.slice(0,60)+'…',dayLabel(d),'sJour',d])});
+  out.unshift(...EiraHQ.search(q));
   if(!out.length)return `<p class="muted" style="padding:8px 4px;font-size:14px">Nothing found for “${esc(this.ui.q)}”.</p>`;
   return out.slice(0,30).map(r=>`<button data-act="${r[3]}" data-k="${esc(r[4])}">${ic(r[0],17)}<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r[1])}</span><small>${esc(r[2])}</small></button>`).join('');
  }
@@ -2156,7 +2072,7 @@ class OS{
   const R=()=>renderAll(),C=()=>{persist();renderAll()};
   switch(a){
    case 'go':if(b.dataset.tab)u.mTab=b.dataset.tab;
-    /* PC: Focus = the big full-screen timer (same as Today > Focus); Today = overview. Phone unchanged. */
+    /* PC: Focus = the big full-screen timer (same as Headquarters > Focus). Phone unchanged. */
     if(b.closest('.side')&&this.el.clientWidth>=761){if(k==='home')return this.go('home',{mode:'home'})}
     return this.go(k);
    case 'mode':u.mode=k;if(k==='focus'&&!TM.running&&TM.kind==='pomo'&&TM.phase==='work'&&TM.remaining===TM.dur.work*60){}return R();
@@ -2205,7 +2121,7 @@ class OS{
    case 'habDel':S.habits=S.habits.filter(h=>h.id!==u.habitSel);u.modal=null;u.confirm=null;C();return this.toast('Habit deleted');
    case 'confirm':if(k==='fresh'){u.modal='confirm';return R()}u.confirm=k;return R();
    case 'confirmNo':u.confirm=null;return R();
-   case 'freshDo':{const keep={settings:S.settings,profile:S.profile,goal:S.goal,cats:S.cats};S=blank();Object.assign(S,keep);S.at=Date.now();u.modal=null;AI.msgs=[];AI.plan=null;C();return this.toast('Everything cleared. Fresh start.')}
+   case 'freshDo':{const keep={settings:S.settings,profile:S.profile,goal:S.goal,cats:S.cats};if(S.example&&S.hq)keep.hq=S.hq;S=blank();Object.assign(S,keep);S.at=Date.now();u.modal=null;AI.msgs=[];AI.plan=null;C();return this.toast('Everything cleared. Fresh start.')}
    case 'tpl':{const tp=[['Drink water','drop','blue','count',8,'glasses'],['Read','book','yellow','count',20,'pages'],['Workout','dumbbell','olive','binary',1,''],['Meditate','leaf','olive','count',10,'min'],['No sugar','heart','pink','binary',1,''],['Sleep by 11:30','moon','blue','binary',1,'']][+b.dataset.i];u.hd={n:tp[0],icon:tp[1],color:tp[2],type:tp[3],target:tp[4],unit:tp[5]};return R()}
    case 'hdSet':u.hd[k]=b.dataset.v;return R();
    case 'habCreate':{const h=u.hd;if(!h.n.trim())return this.toast('Give the habit a name');S.habits.push({id:'h'+uid(),n:h.n.trim(),icon:h.icon,color:h.color,type:h.type,target:h.type==='count'?Math.max(1,+h.target||1):1,unit:h.type==='count'?h.unit:'',since:T,log:{}});u.modal=null;u.hd={n:'',icon:'drop',color:'blue',type:'binary',target:8,unit:'glasses'};persist();this.go('habits');return this.toast(`${h.n} added`)}
@@ -2257,6 +2173,7 @@ class OS{
    case 'logSet':u.log[k]=k==='dur'?+b.dataset.v:b.dataset.v;return R();
    case 'logSave':{const l=u.log,st=l.start||pad(Math.max(0,new Date().getHours()-1))+':00',[hh,mm]=st.split(':').map(Number),s=hh+mm/60,e2=Math.min(24,s+l.dur/60);S.focus.push({id:uid(),d:l.day,s,e:e2,sub:l.sub});u.modal=null;u.tlDay=l.day;persist();this.go('focus');return this.toast(`Logged ${hmin(l.dur)} of ${l.sub}`)}
    case 'goalSave':{const g=u.gd;if(!g.name.trim()||!g.date)return this.toast('Add a name and a date');S.goal={name:g.name.trim(),date:g.date};u.modal=null;C();return this.toast('Goal saved')}
+   case 'sHq':return this.go('home',{mode:'home',hqF:k});
    case 'sTask':u.taskDay=k;return this.go('tasks');
    case 'sHabit':this.go('habits');u.habitSel=k;u.modal='habitView';return R();
    case 'sExp':u.month=mKey(k);u.mTab='kharcha';u.kq=u.q;return this.go('money');
@@ -2477,6 +2394,7 @@ function onBack(){
  if(window.EiraOnb&&EiraOnb.isOpen){if(!EiraOnb.back())EiraNative.exit();return}
  if(CI.open){if(!CI.forced){CI.open=false;renderAll()}return}
  if(I.ui.modal){I.ui.modal=null;renderAll();return}
+ if(EiraBooks.back()||EiraHQ.back(I))return;
  if(I.ui.page==='home'&&I.ui.mode!=='home'){I.ui.mode='home';renderAll();return}
  if(I.ui.page!=='home'){I.go('home');return}
  EiraNative.exit();

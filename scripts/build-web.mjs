@@ -1,6 +1,6 @@
 // Builds the web bundle and the build-info file. Used locally and by GitHub Actions.
 import { build } from 'esbuild';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, cpSync } from 'node:fs';
 
 mkdirSync('www/vendor', { recursive: true });
 await build({
@@ -12,6 +12,13 @@ await build({
   outfile: 'www/vendor/eira-native.js',
   logLevel: 'info',
 });
+
+// PDF reader for the Books page (loaded only when a PDF is opened). Saved as .js so every web view serves it as a script.
+const PDF = 'node_modules/pdfjs-dist/', PDF_OUT = 'www/vendor/pdfjs/';
+mkdirSync(PDF_OUT, { recursive: true });
+cpSync(`${PDF}legacy/build/pdf.min.mjs`, `${PDF_OUT}pdf.min.js`);
+cpSync(`${PDF}legacy/build/pdf.worker.min.mjs`, `${PDF_OUT}pdf.worker.min.js`);
+for (const d of ['cmaps', 'standard_fonts', 'wasm', 'LICENSE']) cpSync(PDF + d, PDF_OUT + d, { recursive: true });
 
 const code = Number(process.env.EIRA_CODE || 0);
 const info = {
