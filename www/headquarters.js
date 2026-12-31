@@ -1,5 +1,5 @@
-/* Eira · Headquarters (the home page): your own folders, priorities, today's tasks and a calendar.
-   Folders and priorities are saved in S.hq, so they sync like everything else. Tasks, focus, habits and
+/* Eira · Headquarters (the home page): your own folders and a calendar of your tasks.
+   Folders are saved in S.hq, so they sync like everything else. Tasks, focus, habits and
    money are the app's own data. Loaded before the main script; it only touches the app's globals
    (S, persist, today, esc, ic, SHAPES, uid …) when it runs. */
 (function () {
@@ -8,7 +8,7 @@
 .hq-body{padding:22px 26px 30px;display:flex;flex-direction:column;gap:20px;min-width:0}
 .hq-sh{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
 .hq-sh h2{font-size:21px}.hq-sh h4{font-size:17px}.hq-sh .n{font-size:12.5px;font-weight:600;color:var(--muted)}
-.hq-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:20px 18px}
+.hq-shelf{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:20px 18px}
 .hq-fo{position:relative;aspect-ratio:1.24;display:block;width:100%;isolation:isolate}
 .hq-fo .bk{position:absolute;inset:11% 0 0;border-radius:6px 22px 22px 22px;background:color-mix(in srgb,var(--c) 84%,#161412)}
 .hq-fo .bk::before{content:"";position:absolute;left:0;top:-12%;width:44%;height:30%;border-radius:16px 16px 0 0;background:inherit}
@@ -19,6 +19,7 @@
 .hq-fo b{font:600 19px/1.12 var(--fd);letter-spacing:-.02em;position:relative;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hq-fo small{font-size:12.5px;font-weight:600;opacity:.7;position:relative;margin-top:3px}
 @media(hover:hover){button.hq-fo:hover .pp{transform:translateY(-9%) rotate(-1.6deg)}button.hq-fo:hover .pp+.pp{transform:translateY(-6%) rotate(1.8deg)}button.hq-fo:hover .fr{transform:perspective(600px) rotateX(-9deg)}}
+.hq-shelf .hq-fo{-webkit-touch-callout:none;cursor:grab}.hq-shelf .hq-fo.drag{z-index:5;cursor:grabbing;filter:drop-shadow(0 16px 18px rgba(60,40,20,.32));transition:none}
 .hq .hq-new{aspect-ratio:1.24;width:100%;border:2px dashed var(--dash,#BDAF97);border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-weight:600;font-size:14.5px;color:var(--ink2)}
 .hq .hq-new:hover{border-color:var(--ink);background:var(--white)}
 .hq-new span{width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--white);display:grid;place-items:center}
@@ -26,7 +27,6 @@
 .hq-empty h3{font-size:27px;letter-spacing:-.03em}.hq-empty p{margin:9px 0 18px;color:var(--ink2);max-width:42ch}
 .hq-ideas{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .hq .hq-ideas button{background:var(--white);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:600}.hq .hq-ideas button:hover{background:var(--ink);color:var(--white)}
-.hq-two{display:grid;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .hq-card{background:var(--white);border-radius:26px;padding:18px 20px;box-shadow:inset 0 0 0 1px rgba(189,175,151,.38);min-width:0}
 .hq-card>.hq-sh{margin-bottom:6px}
 .hq-row{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid #F0E8DA;min-height:44px}
@@ -74,7 +74,7 @@
 @container os (max-width:1120px){.hq{grid-template-columns:minmax(0,1fr)}.hq-rail{border-left:0;border-top:1px solid rgba(189,175,151,.38);display:grid;grid-template-columns:1fr 1fr;gap:26px}.hq-rail .hq-clock{display:none}.hq-blocks{columns:1}}
 @container os (max-width:760px){
  .hq{min-height:0}.hq-body,.hq-fp,.hq-rail{padding:4px 0 18px}.hq-rail{padding-top:20px}.hq-body .d-acts{display:none}.hq-body .d-hi h1{font-size:29px}
- .hq-two,.hq-rail,.hq-empty{grid-template-columns:minmax(0,1fr)}.hq-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+ .hq-rail,.hq-empty{grid-template-columns:minmax(0,1fr)}.hq-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
  .hq-fo b{font-size:16.5px}.hq-fo .fr{padding:11px 13px}.hq-empty{padding:24px 20px;gap:22px}.hq-empty .hq-fo{max-width:200px}
  .hq-cover h1{font-size:33px}.hq-row input,.hq-cell input,.hq-card textarea,.hq-add .inp{font-size:16px}
  .hq .hq-cal button{width:38px;height:38px}
@@ -90,7 +90,7 @@
     table: ['Table', 'grid', () => ({ cols: ['Name', 'Date', 'Note'], items: [] })], money: ['Money', 'wallet', () => ({ inn: '', items: [] })],
   };
   const num = (v) => parseFloat(String(v).replace(/[^\d.-]/g, '')) || 0;
-  const data = () => { const h = (S.hq = S.hq || {}); h.folders = h.folders || []; h.pri = h.pri || []; return h; };
+  const data = () => { const h = (S.hq = S.hq || {}); h.folders = h.folders || []; return h; };
   const folder = (id) => data().folders.find((f) => f.id === id);
   const col = (c) => COL[c] || COL.pink;
   const shp = (k, c) => `<svg viewBox="0 0 100 100" aria-hidden="true">${(SHAPES[k] || SHAPES.heart)(c)}</svg>`;
@@ -108,7 +108,6 @@
   const adder = (id, ph) => `<form class="hq-add" data-hqf="${id}"><input class="inp" data-in="hq:add:${id}" data-add="${id}" value="${esc(draft[id] || '')}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"><button class="rbtn" aria-label="Add">${ic('plus', 18)}</button></form>`;
   const fld = (b, i, p, v, extra = '') => `<input data-in="hq:${b}:${i}:${p}" data-set="${b}" data-i="${i}" data-p="${p}" value="${esc(v)}" ${extra}>`;
   const rows = (L, k) => L.map((x, i) => `<div class="hq-row ${x.d ? 'done' : ''}"><button class="chk sm ${x.d ? 'on' : ''}" data-hq="tick:${k}" data-i="${i}" aria-label="Done: ${esc(x.t)}" aria-pressed="${!!x.d}">${ic('check', 11)}</button>${fld(k, i, 't', x.t, 'aria-label="Item"')}${cut('cut:' + k, i)}</div>`).join('');
-  const count = (L, k) => (L.length ? `${L.filter((x) => x[k]).length} of ${L.length}` : '');
   const left = (b) => num(b.inn) - b.items.reduce((a, x) => a + num(x.a), 0);
   const pct = (g) => Math.max(0, Math.min(100, num(g.to) ? num(g.now) / num(g.to) * 100 : 0));
   const block = (k) => ({ id: 'b' + uid(), k, t: KIND[k][0], ...KIND[k][2]() });
@@ -124,23 +123,19 @@
   function home(os, greet) {
     const u = os.ui, H = data(), T = today(), L = S.tasks[T] || [], open = L.filter((t) => !t.done).length, ft = focusStats('Today'), hd = S.habits.filter((h) => hDone(h, T)).length;
     const sel = u.hqD || T, mk = addMonths(mKey(T), u.hqM || 0), first = parse(mk + '-01'), off = (first.getDay() + 6) % 7, dim = daysIn(mk);
-    const day = (S.tasks[sel] || []).filter((t) => sel !== T || t.at).sort((a, b) => (a.at || '99').localeCompare(b.at || '99')), tone = ['pink', 'yellow', 'blue', 'olive'];
+    const day = [...(S.tasks[sel] || [])].sort((a, b) => (a.at || '99').localeCompare(b.at || '99')), tone = ['pink', 'yellow', 'blue', 'olive'];
     const shelf = H.folders.length
-      ? `<div class="hq-sh"><h2>My folders</h2></div><div class="hq-shelf">${H.folders.map((f) => card(f, true)).join('')}<button class="hq-new" data-hq="new"><span>${ic('plus', 20)}</span>New folder</button></div>`
+      ? `<div class="hq-sh"><h2>My folders</h2>${H.folders.length > 1 ? '<span class="n">Hold and drag to move</span>' : ''}</div><div class="hq-shelf">${H.folders.map((f) => card(f, true)).join('')}<button class="hq-new" data-hq="new"><span>${ic('plus', 20)}</span>New folder</button></div>`
       : `<div class="hq-empty">${card({ n: 'Your first folder', c: 'pink', s: 'heart' })}<div><h3>Make your first folder</h3><p>One folder for each part of your life. Pick its name, colour and what goes inside.</p><button class="pill" data-hq="new">${ic('plus', 16)} New folder</button><div class="hq-ideas">${['Studies', 'Content', 'Money', 'Health', 'Travel'].map((n) => `<button data-hq="new" data-i="${n}">${n}</button>`).join('')}</div></div></div>`;
-    const sorted = [...L].sort((a, b) => a.done - b.done), show = sorted.slice(0, 8);
     return `<div class="hq"><div class="hq-body">
    <div class="d-head"><div class="d-hi"><h1>${greet}</h1><p>${DAYS[parse(T).getDay()]}, ${parse(T).getDate()} ${MONL[parse(T).getMonth()]} · ${L.length ? (open ? `${open} ${open === 1 ? 'task' : 'tasks'} left today` : 'all tasks done') : 'nothing planned yet'}</p></div>
     <div class="d-acts">${TM.running ? `<button class="d-timer" data-act="mode" data-k="focus">${ic('timer', 14)}<span data-timer>${tText()}</span></button>` : ''}<button class="rbtn lt" data-act="modal" data-k="search" aria-label="Search" title="Search">${ic('search', 18)}</button><button class="rbtn lt" data-act="go" data-k="ai" aria-label="Ask Eira" title="Ask Eira">${ic('spark', 18)}</button><button class="rbtn" data-act="modal" data-k="quick" aria-label="Add" title="Add">${ic('plus', 19)}</button></div></div>
-   <div class="d-tabs"><div class="seg" role="tablist" aria-label="Mode">${[['home', 'Headquarters'], ['focus', 'Focus'], ['ambient', 'Ambient']].map(([k, l]) => `<button class="${u.mode === k ? 'on' : ''}" data-act="mode" data-k="${k}">${l}</button>`).join('')}</div></div>
    <section>${shelf}</section>
-   <div class="hq-two"><section class="hq-card"><div class="hq-sh"><h4>Priorities</h4><span class="n">${count(H.pri, 'd')}</span></div>${rows(H.pri, 'pri')}${adder('pri', 'What matters most?')}</section>
-    <section class="hq-card"><div class="hq-sh"><h4>Today's tasks</h4><button class="linkbtn" data-act="go" data-k="tasks">${L.length > show.length ? `See all ${L.length}` : 'See all'}</button></div>${show.map((t) => `<div class="hq-row ${t.done ? 'done' : ''}"><button class="chk sm ${t.done ? 'on' : ''}" data-act="toggleTask" data-id="${t.id}" aria-label="Done: ${esc(t.t)}" aria-pressed="${!!t.done}">${ic('check', 11)}</button><span class="t">${esc(t.t)}</span><span class="mn">${t.at ? clockOf(t) : (+t.est || 30) + 'm'}</span>${t.done ? '' : `<button class="hq-x" data-act="focusTask" data-id="${t.id}" aria-label="Start focus on ${esc(t.t)}" title="Start focus">${ic('play', 13)}</button>`}</div>`).join('')}${adder('task', 'Add a task')}</section></div>
   </div>
   <aside class="hq-rail">${S.settings.showClock ? `<div class="hq-clock" data-clock style="--cs:.4">${clockHTML()}</div>` : ''}
    <section><div class="hq-sh"><h4>${MONL[first.getMonth()]} ${first.getFullYear()}</h4><span style="display:flex"><button class="hq-x" data-hq="mon" data-i="-1" aria-label="Month before">${ic('cl', 16)}</button><button class="hq-x" data-hq="mon" data-i="1" aria-label="Next month">${ic('cr', 16)}</button></span></div>
     <div class="hq-cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<i>${x}</i>`).join('')}${'<span></span>'.repeat(off)}${Array.from({ length: dim }, (_, i) => { const k = `${mk}-${pad(i + 1)}`; return `<button data-hq="day" data-i="${k}" class="${k === T ? 'now ' : ''}${k === sel ? 'sel ' : ''}${(S.tasks[k] || []).length ? 'has' : ''}" aria-label="${dayLabel(k)}" aria-pressed="${k === sel}">${i + 1}</button>`; }).join('')}</div>
-    <div class="hq-sh" style="margin:16px 0 0"><h4 style="font-size:15px">${rel(sel)}</h4></div>${day.map((t, i) => `<div class="hq-ev ${t.done ? 'done' : ''}" style="background:${COL[tone[i % 4]][0]}"><span>${esc(t.t)}</span>${t.at ? `<small>${clockOf(t)}</small>` : ''}</div>`).join('') || `<p class="hq-none">${sel === T ? 'Nothing at a fixed time.' : 'Nothing on this day.'}</p>`}${adder('day', 'Like 14:00 Dentist')}</section>
+    <div class="hq-sh" style="margin:16px 0 0"><h4 style="font-size:15px">${rel(sel)}</h4></div>${day.map((t, i) => `<div class="hq-ev ${t.done ? 'done' : ''}" style="background:${COL[tone[i % 4]][0]}"><span>${esc(t.t)}</span>${t.at ? `<small>${clockOf(t)}</small>` : ''}</div>`).join('') || `<p class="hq-none">${sel === T ? 'Nothing planned yet.' : 'Nothing on this day.'}</p>`}${adder('day', 'Like 14:00 Dentist')}</section>
    <section><h4 style="font-size:17px;margin-bottom:6px">At a glance</h4>${[['focus', 'timer', 'pink', 'Focus today', hmin(ft.total)], ['habits', 'flame', 'olive', 'Habits today', `${hd} of ${S.habits.length}`], ['money', 'wallet', 'blue', 'Spent this month', inr(monthTotals(mKey(T)).personal)]].map(([k, i, c, l, v]) => `<button class="hq-gl" data-act="go" data-k="${k}"><i style="background:${COL[c][0]}">${ic(i, 18)}</i><span>${l}</span><b>${v}</b></button>`).join('')}</section>
   </aside></div>`;
   }
@@ -192,11 +187,60 @@
 
   /* ---------- events (one set per app window) ---------- */
   const blockIn = (os, id) => { const f = folder(os.ui.hqF); return f && f.blocks.find((b) => b.id === id); };
-  const items = (os, k) => (k === 'pri' ? data().pri : (blockIn(os, k) || { items: [] }).items);
+  const items = (os, k) => (blockIn(os, k) || { items: [] }).items;
+  /* move a folder: drag it with a mouse, or press and hold it on a phone, then slide. Alt + arrow keys work too */
+  let drag = null, moved = 0;
+  function place() {
+    const d = drag, shelf = d.b.parentElement;
+    const sr = shelf.getBoundingClientRect(), x = d.x - sr.left, y = d.y - sr.top;
+    const all = [...shelf.querySelectorAll('.hq-fo')], me = all.indexOf(d.b);
+    const at = all.findIndex((c) => c !== d.b && x > c.offsetLeft && x < c.offsetLeft + c.offsetWidth && y > c.offsetTop && y < c.offsetTop + c.offsetHeight);
+    if (at >= 0) {
+      const was = all.map((c) => [c, c.offsetLeft, c.offsetTop]);
+      if (at > me) all[at].after(d.b); else all[at].before(d.b);
+      was.forEach(([c, l, t]) => { const dx = l - c.offsetLeft, dy = t - c.offsetTop; if (c !== d.b && (dx || dy)) c.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    }
+    d.b.style.transform = `translate(${x - d.gx - d.b.offsetLeft}px,${y - d.gy - d.b.offsetTop}px) scale(1.05) rotate(-2deg)`;
+  }
+  function lift() {
+    const d = drag; if (!d || d.on || !d.b.isConnected) return; clearTimeout(d.t); d.on = true;
+    const r = d.b.getBoundingClientRect(); d.gx = d.x0 - r.left; d.gy = d.y0 - r.top; d.b.classList.add('drag');
+    if (d.touch && navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
+    const main = d.b.closest('.main'); // scroll when the folder is held near the top or bottom edge
+    d.s = setInterval(() => { if (!d.b.isConnected) return drop(); const r = main.getBoundingClientRect(), v = d.y < r.top + 60 ? -9 : d.y > r.bottom - 90 ? 9 : 0; if (v) { main.scrollTop += v; place(); } }, 16);
+    place();
+  }
+  function drop() {
+    const d = drag; if (!d) return; drag = null; clearTimeout(d.t); clearInterval(d.s); if (!d.on) return;
+    moved = Date.now(); d.b.classList.remove('drag'); d.b.style.transform = '';
+    if (d.b.isConnected) setOrder([...d.b.parentElement.querySelectorAll('.hq-fo')].map((c) => c.dataset.i));
+  }
+  function setOrder(ids) { const F = data().folders, n = [...F].sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); if (n.some((f, i) => f !== F[i])) { data().folders = n; commit(); } }
+  addEventListener('pointermove', (e) => {
+    const d = drag; if (!d || e.pointerId !== d.id) return; d.x = e.clientX; d.y = e.clientY;
+    if (!d.on) { const far = Math.hypot(d.x - d.x0, d.y - d.y0); if (d.touch) { if (far > 10) { clearTimeout(d.t); drag = null; } return; } if (far < 6) return; lift(); }
+    if (!d.b.isConnected) return drop(); place();
+  });
+  addEventListener('pointerup', (e) => { if (drag && e.pointerId === drag.id) drop(); });
+  addEventListener('pointercancel', (e) => { if (drag && e.pointerId === drag.id) drop(); });
+
   function init(os) {
     const el = os.el, u = os.ui;
+    el.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('.hq-shelf .hq-fo'); if (!b || e.button || drag) return;
+      drag = { b, id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: e.pointerType !== 'mouse' };
+      if (drag.touch) drag.t = setTimeout(lift, 320);
+    });
+    el.addEventListener('touchmove', (e) => { if (drag && drag.on) e.preventDefault(); }, { passive: false });
+    el.addEventListener('contextmenu', (e) => { if (drag && drag.touch) e.preventDefault(); });
+    el.addEventListener('keydown', (e) => {
+      const b = e.target.closest('.hq-shelf .hq-fo'), v = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!b || !v || !e.altKey) return; e.preventDefault();
+      const ids = data().folders.map((f) => f.id), i = ids.indexOf(b.dataset.i), n = i + v; if (n < 0 || n >= ids.length) return;
+      ids.splice(n, 0, ids.splice(i, 1)[0]); setOrder(ids); const c = [...el.querySelectorAll('.hq-shelf .hq-fo')][n]; if (c) c.focus();
+    });
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-hq]'); if (!b) return; const [a, k] = b.dataset.hq.split(':'), i = b.dataset.i;
+      if (a === 'open' && Date.now() - moved < 250) return; // the click that ends a drag
       if (a === 'new') { const n = data().folders.length; openDlg(os, { n: i || '', c: Object.keys(COL)[n % 6], s: ORDER[n % 5], k: ['list'] }); }
       else if (a === 'edit') openDlg(os, { ...folder(u.hqF) });
       else if (a === 'open' || a === 'back') { flush(); u.hqF = a === 'open' ? i : null; os.jumpTop = true; renderAll(); }
@@ -225,10 +269,10 @@
     el.addEventListener('submit', (e) => {
       const id = e.target.dataset.hqf; if (!id) return; e.preventDefault(); e.stopPropagation();
       const v = (draft[id] || '').trim(); if (!v) return; draft[id] = '';
-      if (id === 'task' || id === 'day') {
-        const d = id === 'task' ? today() : u.hqD || today(), p = parseTask(v);
+      if (id === 'day') {
+        const d = u.hqD || today(), p = parseTask(v);
         (S.tasks[d] = S.tasks[d] || []).push({ id: uid(), t: p.t, pri: 'normal', tag: u.nt.tag, est: +u.nt.est || 30, done: false, subs: [], ...(p.at ? { at: p.at } : {}) });
-        commit(); if (id === 'day') os.toast(`Added to ${rel(d) === 'Today' ? 'today' : rel(d)}`); return;
+        commit(); os.toast(`Added to ${rel(d) === 'Today' ? 'today' : rel(d)}`); return;
       }
       const b = blockIn(os, id), L = items(os, id);
       L.push(!b || b.k === 'list' ? { t: v, d: false } : b.k === 'goals' ? { t: v, now: 0, to: '' } : b.k === 'table' ? { a: v, b: '', c: '' } : { t: v, a: '' });

@@ -11,7 +11,7 @@ Setup and updating: see [SETUP.md](SETUP.md).
 | Path | What it is |
 |---|---|
 | `www/index.html` | The whole app (UI + logic) |
-| `www/headquarters.js` | The Headquarters home page (folders, priorities, calendar) |
+| `www/headquarters.js` | The Headquarters home page (folders, calendar) |
 | `www/books.js` | The Books page and reader (PDF, EPUB, TXT) |
 | `www/config.js` | Firebase settings for sync |
 | `src/native.js` | Phone features + Firebase, bundled into `www/vendor/eira-native.js` |

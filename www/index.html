@@ -1463,7 +1463,7 @@ class OS{
   const u=this.ui,R=focusStats(u.range),blocks=S.focus.filter(f=>f.d===u.tlDay).sort((a,b)=>a.s-b.s),tot=blocks.reduce((a,b)=>a+b.e-b.s,0);
   const subs={};blocks.forEach(b=>subs[b.sub]=(subs[b.sub]||0)+(b.e-b.s));
   const fmtV=v=>v?(v>=10?Math.round(v)+'h':(+v.toFixed(1))+'h'):'';
-  return `${this.head('Focus','Time is saved when you pause, reset, skip or finish the timer.',`<div class="row" style="gap:8px"><button class="pill pc-only" data-act="goMode" data-k="focus">${ic('timer',16)} Timer</button><button class="pill ghost" data-act="modal" data-k="log">${ic('plus',16)} Log time</button></div>`)}
+  return `${this.head('Focus','Time is saved when you pause, reset, skip or finish the timer.',`<div class="row" style="gap:8px;flex-wrap:wrap"><button class="pill" data-act="goMode" data-k="focus">${ic('timer',16)} Timer</button><button class="pill ghost" data-act="goMode" data-k="ambient">${ic('clock',16)} Ambient</button><button class="pill ghost" data-act="modal" data-k="log">${ic('plus',16)} Log time</button></div>`)}
   <div class="g g-focus">
    <div class="card c-pink f-timer">${timerHTML()}</div>
    <div class="card f-stats"><div class="ch"><h3>Your focus</h3><select class="inp" style="width:auto;padding:8px 32px 8px 12px;font-size:13.5px;font-weight:600" data-ch="range" aria-label="Range">${['Today','Week','Month','3M','6M','1Y','All'].map(k=>`<option value="${k}" ${u.range===k?'selected':''}>${{Today:'Today',Week:'Last 7 days',Month:'Last 30 days','3M':'3 months','6M':'6 months','1Y':'1 year',All:'All time'}[k]}</option>`).join('')}</select></div>
